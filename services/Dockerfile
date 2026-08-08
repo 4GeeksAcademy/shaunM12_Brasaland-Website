@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app:/workspace
 ENV UV_LINK_MODE=copy
 
 RUN pip install --no-cache-dir uv
