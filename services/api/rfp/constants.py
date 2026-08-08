@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # --- Status machine (§4.3) ---------------------------------------------------
@@ -228,7 +229,15 @@ DISCARD_RULE_MISSING_CORE_FIELDS = "missing_core_fields"
 
 # --- Paths -------------------------------------------------------------------
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+def _resolve_repo_root() -> Path:
+    """Local dev: ``services/api/rfp/…`` → ``parents[3]``. Docker: ``BRASALAND_REPO_ROOT``."""
+    env_root = os.environ.get("BRASALAND_REPO_ROOT", "").strip()
+    if env_root:
+        return Path(env_root)
+    return Path(__file__).resolve().parents[3]
+
+
+_REPO_ROOT = _resolve_repo_root()
 RFP_SEED_ASSETS_DIR = (
     _REPO_ROOT / "memory-bank" / "historical-reference" / "assets" / "milestone-9"
 )

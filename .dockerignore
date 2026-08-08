@@ -1,0 +1,38 @@
+# Root build context for services/Dockerfile (backend + worker images).
+# Keeps COPY services/api + packages lean — avoids sending uis/, mcps/, etc.
+
+.git
+.github
+node_modules
+**/node_modules
+**/.next
+**/.venv
+.env*
+.env.*
+
+uis/
+mcps/
+notebooks/
+UI.screenshot/
+coverage/
+**/.pytest_cache
+**/__pycache__
+*.pyc
+
+agents/
+skills/
+docs/
+scripts/
+memory-bank/
+tests/
+jest-tests/
+
+# Runtime data — mounted into containers, not baked into images
+data/agent/
+data/rfp/
+data/raw/intakes/
+
+# API image does not need test suite in the layer
+services/api/tests/
+services/api/.venv/
+services/api/data/

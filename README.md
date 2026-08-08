@@ -53,20 +53,25 @@ cd uis/backoffice && npm install && npm run dev   # http://localhost:3000
 
 ### Full stack — Support Agent (`/support`)
 
-Needs **FastAPI**, **Qdrant**, **MCP**, and **Postgres** (`DATABASE_URL` for agent memory):
+Needs **FastAPI**, **Qdrant**, **MCP**, and **Postgres** (`DATABASE_URL` for agent memory).
+
+**Docker (recommended — one command):**
 
 ```bash
-# Terminal 1 — API
+cp .env.example .env   # JWT_SECRET_KEY, DATABASE_URL, MCPAUTH_REGISTRATION_SECRET, …
+npm run docker:up      # API, website, backoffice, MCP, Qdrant, Redis, workers
+npm run docker:smoke   # quick HTTP checks
+```
+
+Open http://localhost:3001/support — requires MCP at `:8765` (included in Compose).
+
+**Local dev (multi-terminal alternative):**
+
+```bash
 npm run api:dev
-
-# Terminal 2 — Backoffice
 cd uis/backoffice && npm run dev
-
-# Terminal 3 — MCP company-tools (incident reads/writes for agent)
-npm run mcp:dev          # http://127.0.0.1:8765 — set MCPAUTH_REGISTRATION_SECRET in .env
-
-# Terminal 4 — Qdrant (RAG context for agent + /knowledge)
-docker compose up -d qdrant   # or local Qdrant on QDRANT_URL from .env.example
+npm run mcp:dev
+docker compose up -d qdrant
 ```
 
 Support chat connects over **WebSocket** (not REST). The UI shows **Live / Reconnecting…** while streaming `token_chunk` events. The same `session_id` is stored in `localStorage` for multi-tab continuity. `POST /agent/query` remains available for API regression tests.
@@ -98,7 +103,43 @@ docker compose up -d redis
 cd services/api && uv run celery -A celery_app worker --loglevel=info
 ```
 
-Docker Compose services: `backend`, `ui`, `redis`, `celery-worker`, `flower`, `nightly-worker`, `qdrant` — see [docker-compose.yml](./docker-compose.yml).
+Docker Compose services: `backend`, `ui`, `mcp`, `redis`, `qdrant` (core). Optional `--profile workers`: `celery-worker`, `flower`, `nightly-worker` — see [docker-compose.yml](./docker-compose.yml).
+
+### Full stack — Docker Compose (recommended for parity)
+
+From the repo root, with root `.env` configured (`cp .env.example .env`):
+
+```bash
+npm run docker:up              # everything: API, website, backoffice, MCP, redis, qdrant, workers
+npm run docker:up:core         # backend + ui + mcp + redis + qdrant only (no celery/flower/nightly)
+npm run docker:ps              # service status
+npm run docker:logs            # tail all logs
+```
+
+| URL | Service |
+| --- | ------- |
+| http://localhost:3000 | Public website |
+| http://localhost:3001 | Backoffice |
+| http://localhost:8000/docs | FastAPI |
+| http://localhost:8765 | MCP company-tools |
+| http://localhost:5555 | Flower (workers profile) |
+
+Set `FRONTEND_BASE_URL_DOCKER=http://localhost:3001` in `.env` (see `.env.example`) so auth email links target the Docker backoffice port. For MCP OAuth in Codespaces, set `MCP_RESOURCE_SERVER_URL_DOCKER` to your public forwarded `:8765` URL.
+
+After Python changes: `docker compose restart backend` (reload is off in Docker to avoid `.venv` watch storms).
+
+**Disk space (Codespaces):** if Redis reports `MISCONF` or builds fail, free space first:
+
+```bash
+npm run docker:clean   # prune Docker + remove host .venv/.next caches
+docker compose down -v && npm run docker:up   # reset project volumes (reinstalls deps)
+```
+
+When using Docker exclusively, host `node_modules/` and `services/api/.venv` are optional (~2.5GB combined) — Docker uses named volumes instead. Keep them if you also run `npm run api:dev` locally.
+
+**Reset from scratch:** `npm run docker:reset`
+
+Spec: [context-14](./memory-bank/historical-reference/context-14-containerization.md)
 
 ---
 
@@ -256,9 +297,14 @@ cd uis/backoffice && npm test -- --run tests/agent-chat-ws.test.ts tests/rfp-sse
 
 | Script | Action |
 | ------ | ------ |
-| `npm run api:dev` | FastAPI on `:8000` |
+| `npm run docker:up` | Full Compose stack (API, UI, MCP, Redis, Qdrant, workers) |
+| `npm run docker:up:core` | Core only — no Celery/Flower/nightly |
+| `npm run docker:smoke` | HTTP smoke test for running containers |
+| `npm run docker:clean` | Prune Docker + delete host `.venv`/`.next` caches |
+| `npm run docker:ps` / `docker:logs` / `docker:down` / `docker:reset` | Ops helpers |
+| `npm run api:dev` | FastAPI on `:8000` (local, outside Docker) |
 | `npm run api:seed` / `api:inventory-seed` / `api:incidents-seed` / `api:telemetry-seed` | Demo data |
-| `npm run mcp:dev` | MCP company-tools on `:8765` |
+| `npm run mcp:dev` | MCP company-tools on `:8765` (local, outside Docker) |
 | `npm run api:nightly-export` | DEV-53 nightly telemetry export |
 | `npm run diagrams:render` | Render Mermaid diagrams under `docs/diagrams/` |
 
