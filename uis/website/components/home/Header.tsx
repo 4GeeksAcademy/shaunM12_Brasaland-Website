@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 
 import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
+import { pickupContent } from "@/lib/pickup-content";
 
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -19,11 +20,12 @@ interface NavItem {
   label: string;
 }
 
-function buildNavItems(content: TranslationDictionary): NavItem[] {
+function buildNavItems(content: TranslationDictionary, language: SupportedLanguage): NavItem[] {
   return [
     { href: "#home", label: content.navHome },
     { href: "#locations", label: content.navLocations },
     { href: "#menu", label: content.navMenu },
+    { href: "/pickup", label: pickupContent[language].navPickup },
     { href: "#brasa-points", label: content.navBrasaPoints },
     { href: "#contact", label: content.navContact },
   ];
@@ -32,7 +34,7 @@ function buildNavItems(content: TranslationDictionary): NavItem[] {
 export function Header({ content, language, onLanguageChange }: HeaderProps): React.JSX.Element {
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileNavId = useId();
-  const navItems = buildNavItems(content);
+  const navItems = buildNavItems(content, language);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";

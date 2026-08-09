@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from auth.dependencies import get_current_user
+from auth.dependencies import get_current_user, require_admin
 from auth.routes import router as auth_router
 import config
 from database import get_engine, get_suppliers_table
@@ -30,6 +30,8 @@ from tasks.routes import router as tasks_router
 from knowledge.routes import router as knowledge_router
 from agent.routes import router as agent_router
 from agent.chat_routes import router as agent_chat_router
+from customer_chat.routes import router as customer_chat_router
+from customer_chat.guardrails_routes import router as customer_guardrails_router
 from rfp.routes import router as rfp_router
 from rfp.models import ensure_rfp_schema
 from agent.chat_models import ensure_agent_chat_schema
@@ -100,6 +102,12 @@ app.include_router(knowledge_router, prefix="/knowledge", dependencies=_protecte
 app.include_router(agent_router, prefix="/agent", dependencies=_protected)
 # WebSocket chat (M10-P2-T11): query-token auth in chat_routes — not OAuth2 bearer _protected.
 app.include_router(agent_chat_router, prefix="/agent")
+app.include_router(customer_chat_router, prefix="/customer/chat")
+app.include_router(
+    customer_guardrails_router,
+    prefix="/customer/guardrails",
+    dependencies=[Depends(require_admin)],
+)
 app.include_router(rfp_router, prefix="/rfp", dependencies=_protected)
 
 

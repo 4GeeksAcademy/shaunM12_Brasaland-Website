@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next dev'",
+    "dev": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next dev --webpack -p 3001'",
     "build": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next build'",
     "start": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next start'",
     "lint": "eslint",

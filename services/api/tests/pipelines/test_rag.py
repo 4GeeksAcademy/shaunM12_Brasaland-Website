@@ -198,10 +198,11 @@ def test_query_passes_default_k_and_min_score_to_retrieve(
 ):
     captured: dict[str, object] = {}
 
-    def _fake_retrieve(question: str, *, k: int, min_score: float):
+    def _fake_retrieve(question: str, *, k: int, min_score: float, **kwargs):
         captured["question"] = question
         captured["k"] = k
         captured["min_score"] = min_score
+        captured.update(kwargs)
         return []
 
     monkeypatch.setattr(rag_mod, "retrieve", _fake_retrieve)
@@ -229,10 +230,38 @@ def test_assemble_context_formats_chunks():
 
 
 def test_refusal_message_is_stable():
-    msg = rag_mod.refusal_message()
+    msg = rag_mod.refusal_message(audience="staff")
     assert "don't have enough information" in msg.lower()
     assert "knowledge base" in msg.lower()
     assert "support agent" in msg.lower()
+
+
+def test_retrieve_applies_language_filter(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(rag_mod, "embed", lambda q: [0.1])
+    client = _qdrant_client_returning([])
+    monkeypatch.setattr(rag_mod, "get_qdrant_client", lambda _url: client)
+
+    rag_mod.retrieve("menu items", language="es", audience="staff")
+
+    query_filter = client.query_points.call_args.kwargs["query_filter"]
+    assert query_filter is not None
+    keys = {cond.key for cond in query_filter.must}
+    assert keys == {"language", "audience"}
+
+
+def test_query_passes_staff_audience_to_retrieve(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    captured: dict[str, object] = {}
+
+    def _fake_retrieve(question: str, **kwargs):
+        captured.update(kwargs)
+        return []
+
+    monkeypatch.setattr(rag_mod, "retrieve", _fake_retrieve)
+    rag_mod.query("waste protocol")
+
+    assert captured.get("audience") == "staff"
 
 
 def test_generate_answer_rejects_empty_inputs():

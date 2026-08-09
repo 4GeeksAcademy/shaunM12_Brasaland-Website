@@ -18,6 +18,7 @@ def build_guardrail_summary_response() -> GuardrailSummaryResponse:
     summary = get_guardrail_summary()
     return GuardrailSummaryResponse(
         since=summary.since,
+        surface=summary.surface,
         blocks=summary.blocks,
         redirects=summary.redirects,
         validation_failures=summary.validation_failures,

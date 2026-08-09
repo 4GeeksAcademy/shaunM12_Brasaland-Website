@@ -30,7 +30,7 @@
     "api:telemetry-seed": "sh -c 'cd services/api && uv run python -m seeds.telemetry'",
     "api:nightly-export": "sh -c 'cd services/api && uv run python ../../scripts/nightly_export.py'",
     "api:test": "sh -c 'cd services/api && uv run pytest -q'",
-    "mcp:dev": "sh -c 'cd mcps/brasaland-company-tools && uv sync && uv run brasaland-company-tools'",
+    "mcp:dev": "sh -c 'if ss -tln 2>/dev/null | grep -q \":8765\" || netstat -tln 2>/dev/null | grep -q \":8765\"; then echo \"MCP already listening on :8765 (often Docker: docker compose ps mcp). Use that instance — do not start a second copy.\"; exit 0; fi; cd mcps/brasaland-company-tools && uv sync && uv run brasaland-company-tools'",
     "mcp:test": "sh -c 'cd mcps/brasaland-company-tools && uv run pytest tests/ -q'",
     "diagrams:render": "node scripts/render-mermaid-diagrams.mjs",
     "docker:up": "docker compose --profile workers up -d",

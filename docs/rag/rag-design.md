@@ -13,6 +13,8 @@ Give Brasaland commercial and operations staff a **salesperson-voiced** assistan
 
 The API and backoffice UI call a single orchestration function (`query()`). Indexing, embedding, and retrieval live in separate modules so any layer can be swapped independently.
 
+**Customer vs staff split (context-29):** The public website chatbot uses a separate guest corpus (`docs/company-knowledge-base/customer/`), Qdrant collection (`QDRANT_COLLECTION_CUSTOMER`), and retrieval filters (`audience=customer`, `language`). Staff Knowledge API and Support Agent continue to use the staff collection. See the rendered diagram at [`docs/rag/customer-staff-rag-architecture.svg`](customer-staff-rag-architecture.svg) and `memory-bank/historical-reference/context-29-website-chatbot.md` § RAG architecture (P29-4 / P29-5).
+
 ---
 
 ## 2. RAG process (end-to-end)

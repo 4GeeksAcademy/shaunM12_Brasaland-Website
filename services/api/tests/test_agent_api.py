@@ -96,6 +96,7 @@ def test_agent_guardrails_summary_returns_process_counters(agent_client):
     body = response.json()
     assert body == {
         "since": SUMMARY_SCOPE_LABEL,
+        "surface": "support",
         "blocks": 1,
         "redirects": 0,
         "validation_failures": 0,

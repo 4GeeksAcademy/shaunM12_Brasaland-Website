@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bebas_Neue, Source_Sans_3 } from "next/font/google";
 
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { PickupCartProvider } from "@/context/PickupCartProvider";
 
 import "./globals.css";
 
@@ -65,7 +66,9 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <PickupCartProvider>{children}</PickupCartProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

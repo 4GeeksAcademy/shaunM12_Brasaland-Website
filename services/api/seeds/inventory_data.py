@@ -14,14 +14,14 @@ IngredientRow = dict[str, Any]
 
 # fmt: off
 INGREDIENTS: list[IngredientRow] = [
-    # --- Context-11 core (evaluator demo) ------------------------------------
+    # --- Context-11 core (evaluator demo) — FROZEN --------------------------------
     {"name": "Beef brisket", "sku": "BRS-BEEF-001", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Pork ribs", "sku": "BRS-PORK-001", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Chimichurri sauce", "sku": "BRS-SAUCE-001", "unit": "litre", "category": "sauce", "country": "CO"},
     {"name": "House BBQ sauce", "sku": "BRS-SAUCE-002", "unit": "litre", "category": "sauce", "country": "CO"},
     {"name": "Yuca (cassava)", "sku": "BRS-PROD-001", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Takeaway box (M)", "sku": "BRS-PKG-001", "unit": "unit", "category": "packaging", "country": "CO"},
-    # --- Meat ----------------------------------------------------------------
+    # --- Meat -------------------------------------------------------------------
     {"name": "Short rib", "sku": "BRS-BEEF-002", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Chicken thigh (boneless)", "sku": "BRS-CHKN-001", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Chorizo sausage", "sku": "BRS-CHOR-001", "unit": "kg", "category": "meat", "country": "CO"},
@@ -31,13 +31,13 @@ INGREDIENTS: list[IngredientRow] = [
     {"name": "Entraña (skirt steak)", "sku": "BRS-BEEF-005", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Morcilla (blood sausage)", "sku": "BRS-PORK-003", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Chicharrón pork belly", "sku": "BRS-PORK-004", "unit": "kg", "category": "meat", "country": "CO"},
-    {"name": "Flank steak (marinated)", "sku": "BRS-BEEF-007", "unit": "kg", "category": "meat", "country": "CO"},
-    {"name": "Chicken wings (whole)", "sku": "BRS-CHKN-002", "unit": "kg", "category": "meat", "country": "CO"},
+    {"name": "Flank steak (marinated)", "sku": "BRS-BEEF-007", "unit": "kg", "category": "meat", "country": "CO", "is_active": False},
+    {"name": "Chicken wings (whole)", "sku": "BRS-CHKN-002", "unit": "kg", "category": "meat", "country": "CO", "is_active": False},
     {"name": "Lamb shoulder (bone-in)", "sku": "BRS-LAMB-001", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Beef tenderloin", "sku": "BRS-BEEF-008", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Turkey thigh (boneless)", "sku": "BRS-CHKN-003", "unit": "kg", "category": "meat", "country": "CO"},
     {"name": "Duck breast", "sku": "BRS-DUCK-001", "unit": "kg", "category": "meat", "country": "CO"},
-    # --- Seafood -------------------------------------------------------------
+    # --- Seafood ----------------------------------------------------------------
     {"name": "Red snapper (pargo rojo)", "sku": "BRS-FISH-001", "unit": "kg", "category": "seafood", "country": "CO"},
     {"name": "Tilapia fillet", "sku": "BRS-FISH-002", "unit": "kg", "category": "seafood", "country": "CO"},
     {"name": "Mahi-mahi fillet", "sku": "BRS-FISH-003", "unit": "kg", "category": "seafood", "country": "CO"},
@@ -52,13 +52,13 @@ INGREDIENTS: list[IngredientRow] = [
     {"name": "Sea scallops (dry)", "sku": "BRS-SCALL-001", "unit": "kg", "category": "seafood", "country": "CO"},
     {"name": "Conch meat (diced)", "sku": "BRS-CONCH-001", "unit": "kg", "category": "seafood", "country": "CO"},
     {"name": "Catfish fillet", "sku": "BRS-FISH-007", "unit": "kg", "category": "seafood", "country": "CO", "is_active": False},
-    {"name": "Mixed seafood paella blend", "sku": "BRS-SEA-001", "unit": "kg", "category": "seafood", "country": "CO"},
+    {"name": "Mixed seafood grill blend", "sku": "BRS-SEA-001", "unit": "kg", "category": "seafood", "country": "CO"},
     {"name": "Tuna steak", "sku": "BRS-FISH-008", "unit": "kg", "category": "seafood", "country": "CO"},
     {"name": "Langoustines", "sku": "BRS-SHR-003", "unit": "kg", "category": "seafood", "country": "CO"},
-    # --- Produce -------------------------------------------------------------
+    # --- Produce (fresh) --------------------------------------------------------
     {"name": "White onion", "sku": "BRS-PROD-002", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Cilantro", "sku": "BRS-PROD-003", "unit": "kg", "category": "produce", "country": "CO"},
-    {"name": "Plantain", "sku": "BRS-PROD-004", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Plantain (ripe)", "sku": "BRS-PROD-004", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Russet potato", "sku": "BRS-PROD-005", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Limes", "sku": "BRS-PROD-006", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Masarepa (arepa flour)", "sku": "BRS-PROD-007", "unit": "kg", "category": "produce", "country": "CO"},
@@ -68,12 +68,21 @@ INGREDIENTS: list[IngredientRow] = [
     {"name": "Plátano verde (green plantain)", "sku": "BRS-PROD-011", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Sweet corn (cob)", "sku": "BRS-PROD-012", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Black beans (dry)", "sku": "BRS-PROD-013", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Panela (unrefined cane block)", "sku": "BRS-PROD-014", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Jalapeño pepper", "sku": "BRS-PROD-015", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Red bell pepper", "sku": "BRS-PROD-016", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Shallots", "sku": "BRS-PROD-017", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Garlic", "sku": "BRS-PROD-018", "unit": "kg", "category": "produce", "country": "CO"},
-    {"name": "Scallions", "sku": "BRS-PROD-019", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Scallions (green onion)", "sku": "BRS-PROD-019", "unit": "kg", "category": "produce", "country": "CO"},
     {"name": "Fresh ginger", "sku": "BRS-PROD-020", "unit": "kg", "category": "produce", "country": "CO"},
-    # --- Sauces --------------------------------------------------------------
+    {"name": "Mixed salad greens", "sku": "BRS-PROD-021", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Feta cheese", "sku": "BRS-PROD-022", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Cashews (raw)", "sku": "BRS-PROD-023", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Eggs (large)", "sku": "BRS-PROD-025", "unit": "unit", "category": "produce", "country": "CO"},
+    {"name": "Lemons", "sku": "BRS-PROD-026", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Chives (fresh)", "sku": "BRS-PROD-027", "unit": "kg", "category": "produce", "country": "CO"},
+    {"name": "Flat-leaf parsley", "sku": "BRS-PROD-028", "unit": "kg", "category": "produce", "country": "CO"},
+    # --- Sauces (prepared batches + dry seasonings) -----------------------------
     {"name": "Aji sauce", "sku": "BRS-SAUCE-003", "unit": "litre", "category": "sauce", "country": "CO"},
     {"name": "Garlic-cilantro marinade", "sku": "BRS-SAUCE-004", "unit": "litre", "category": "sauce", "country": "CO"},
     {"name": "Mustard BBQ glaze", "sku": "BRS-SAUCE-005", "unit": "litre", "category": "sauce", "country": "CO"},
@@ -91,42 +100,78 @@ INGREDIENTS: list[IngredientRow] = [
     {"name": "Coconut shrimp dip", "sku": "BRS-SAUCE-017", "unit": "litre", "category": "sauce", "country": "CO"},
     {"name": "Garlic aioli", "sku": "BRS-SAUCE-018", "unit": "litre", "category": "sauce", "country": "CO"},
     {"name": "Tartar sauce", "sku": "BRS-SAUCE-019", "unit": "litre", "category": "sauce", "country": "CO"},
-    # --- Beverages -----------------------------------------------------------
+    {"name": "Kosher salt", "sku": "BRS-SAUCE-020", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Black pepper (ground)", "sku": "BRS-SAUCE-021", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Ground cumin", "sku": "BRS-SAUCE-022", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Smoked paprika", "sku": "BRS-SAUCE-023", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Dried oregano", "sku": "BRS-SAUCE-024", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Extra virgin olive oil", "sku": "BRS-SAUCE-025", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Vegetable oil", "sku": "BRS-SAUCE-026", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Unsalted butter", "sku": "BRS-SAUCE-027", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Chicken stock base", "sku": "BRS-SAUCE-028", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Beef stock base", "sku": "BRS-SAUCE-029", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Soy sauce", "sku": "BRS-SAUCE-030", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Dijon mustard", "sku": "BRS-SAUCE-031", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Mayonnaise base", "sku": "BRS-SAUCE-032", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "White vinegar", "sku": "BRS-SAUCE-033", "unit": "litre", "category": "sauce", "country": "CO"},
+    {"name": "Brown sugar", "sku": "BRS-SAUCE-034", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Ground cinnamon", "sku": "BRS-SAUCE-035", "unit": "kg", "category": "sauce", "country": "CO"},
+    {"name": "Coconut milk (canned batch)", "sku": "BRS-SAUCE-036", "unit": "litre", "category": "sauce", "country": "CO"},
+    # --- Beverages (NA + alcohol) ------------------------------------------------
     {"name": "Passion fruit juice (concentrate)", "sku": "BRS-BEV-001", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Colombian coffee (brewed batch)", "sku": "BRS-BEV-002", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Sweet tea (batch)", "sku": "BRS-BEV-003", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Lemonade (batch)", "sku": "BRS-BEV-004", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Sparkling water (batch)", "sku": "BRS-BEV-005", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Aguapanela (panela drink batch)", "sku": "BRS-BEV-006", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Limonada de coco", "sku": "BRS-BEV-007", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Mango jugo (batch)", "sku": "BRS-BEV-008", "unit": "litre", "category": "beverage", "country": "CO"},
-    {"name": "Malta (non-alcoholic)", "sku": "BRS-BEV-009", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Malta (non-alcoholic)", "sku": "BRS-BEV-009", "unit": "litre", "category": "beverage", "country": "CO", "is_active": False},
     {"name": "Horchata (rice-cinnamon batch)", "sku": "BRS-BEV-010", "unit": "litre", "category": "beverage", "country": "CO"},
-    {"name": "Tamarind agua fresca (batch)", "sku": "BRS-BEV-011", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Tamarind agua fresca (batch)", "sku": "BRS-BEV-011", "unit": "litre", "category": "beverage", "country": "CO", "is_active": False},
     {"name": "Mango agua fresca (batch)", "sku": "BRS-BEV-012", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Sweet tea with lime (batch)", "sku": "BRS-BEV-013", "unit": "litre", "category": "beverage", "country": "CO"},
     {"name": "Michelada mix (batch)", "sku": "BRS-BEV-014", "unit": "litre", "category": "beverage", "country": "CO"},
-    {"name": "Cola syrup concentrate", "sku": "BRS-BEV-015", "unit": "litre", "category": "beverage", "country": "CO"},
-    # --- Packaging -----------------------------------------------------------
+    {"name": "Cola syrup concentrate", "sku": "BRS-BEV-015", "unit": "litre", "category": "beverage", "country": "CO", "is_active": False},
+    {"name": "House lager (draft batch)", "sku": "BRS-BEV-016", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Pale ale (draft batch)", "sku": "BRS-BEV-017", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Colombian lager (draft batch)", "sku": "BRS-BEV-018", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Wheat beer (draft batch)", "sku": "BRS-BEV-019", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "House red wine (batch)", "sku": "BRS-BEV-020", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "House white wine (batch)", "sku": "BRS-BEV-021", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Rosé wine (batch)", "sku": "BRS-BEV-022", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Malbec wine (batch)", "sku": "BRS-BEV-023", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Mojito cocktail (batch)", "sku": "BRS-BEV-024", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Margarita cocktail (batch)", "sku": "BRS-BEV-025", "unit": "litre", "category": "beverage", "country": "CO"},
+    {"name": "Paloma cocktail (batch)", "sku": "BRS-BEV-026", "unit": "litre", "category": "beverage", "country": "CO"},
+    # --- Packaging --------------------------------------------------------------
     {"name": "Takeaway box (S)", "sku": "BRS-PKG-002", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Takeaway box (L)", "sku": "BRS-PKG-003", "unit": "unit", "category": "packaging", "country": "CO"},
+    {"name": "Sauce cup 2oz", "sku": "BRS-PKG-004", "unit": "unit", "category": "packaging", "country": "CO"},
+    {"name": "Sauce cup lid 2oz", "sku": "BRS-PKG-005", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Paper cup 12oz", "sku": "BRS-PKG-006", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Paper cup 16oz", "sku": "BRS-PKG-007", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Cup lid 12–16oz (flat)", "sku": "BRS-PKG-008", "unit": "unit", "category": "packaging", "country": "CO"},
-    {"name": "Cup lid 12oz", "sku": "BRS-PKG-010", "unit": "unit", "category": "packaging", "country": "CO", "is_active": False},
+    {"name": "Portion cup 4oz", "sku": "BRS-PKG-009", "unit": "unit", "category": "packaging", "country": "CO"},
+    {"name": "Cup lid 12oz (legacy)", "sku": "BRS-PKG-010", "unit": "unit", "category": "packaging", "country": "CO", "is_active": False},
     {"name": "Kraft paper bag (small)", "sku": "BRS-PKG-011", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Kraft paper bag (large)", "sku": "BRS-PKG-012", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Wooden cutlery set", "sku": "BRS-PKG-013", "unit": "unit", "category": "packaging", "country": "CO"},
+    {"name": "Paper towel roll", "sku": "BRS-PKG-014", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Napkin pack (100)", "sku": "BRS-PKG-015", "unit": "unit", "category": "packaging", "country": "CO"},
+    {"name": "Trash liner (large)", "sku": "BRS-PKG-016", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Aluminium foil sheet (pre-cut)", "sku": "BRS-PKG-017", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Compostable straws (pack)", "sku": "BRS-PKG-018", "unit": "unit", "category": "packaging", "country": "CO"},
     {"name": "Salad bowl (L)", "sku": "BRS-PKG-019", "unit": "unit", "category": "packaging", "country": "CO"},
-    # --- Cleaning ------------------------------------------------------------
+    {"name": "Nitrile gloves (box)", "sku": "BRS-PKG-020", "unit": "unit", "category": "packaging", "country": "CO"},
+    # --- Cleaning ---------------------------------------------------------------
     {"name": "Degreaser (kitchen)", "sku": "BRS-CLN-001", "unit": "litre", "category": "cleaning", "country": "CO"},
     {"name": "Sanitizer solution", "sku": "BRS-CLN-002", "unit": "litre", "category": "cleaning", "country": "CO"},
     {"name": "Grill cleaner", "sku": "BRS-CLN-003", "unit": "litre", "category": "cleaning", "country": "CO"},
     {"name": "Hand soap (refill)", "sku": "BRS-CLN-004", "unit": "litre", "category": "cleaning", "country": "CO"},
     {"name": "Glass cleaner", "sku": "BRS-CLN-005", "unit": "litre", "category": "cleaning", "country": "CO"},
     {"name": "Floor degreaser", "sku": "BRS-CLN-006", "unit": "litre", "category": "cleaning", "country": "CO"},
+    {"name": "Stainless steel polish", "sku": "BRS-CLN-007", "unit": "litre", "category": "cleaning", "country": "CO"},
 ]
 # fmt: on
 
@@ -265,6 +310,8 @@ def build_per_location_stock_orders() -> list[DemoOrderSpec]:
     covered = _explicit_location_skus()
     orders: list[DemoOrderSpec] = []
     for ingredient in INGREDIENTS:
+        if ingredient.get("is_active") is False:
+            continue
         sku = ingredient["sku"]
         if sku in _CONTEXT_SKUS:
             continue

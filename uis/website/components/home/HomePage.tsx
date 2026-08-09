@@ -10,6 +10,7 @@ import { LocationsSection } from "./LocationsSection";
 import { MenuSection } from "./MenuSection";
 import { BrasaPointsSection } from "./BrasaPointsSection";
 import { ContactSection } from "./ContactSection";
+import { CustomerChatWidget } from "@/components/chat/CustomerChatWidget";
 import { translations } from "@/lib/home-content";
 import type { SupportedLanguage } from "@/lib/home-content";
 
@@ -29,6 +30,7 @@ export function HomePage(): React.JSX.Element {
   useEffect(() => {
     document.documentElement.lang = language;
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    window.dispatchEvent(new Event("brasaland-lang-change"));
   }, [language]);
 
   const content = useMemo(() => translations[language], [language]);
@@ -49,12 +51,13 @@ export function HomePage(): React.JSX.Element {
         <StorySection content={content} />
         <UniqueSection content={content} />
         <LocationsSection content={content} />
-        <MenuSection content={content} />
+        <MenuSection content={content} language={language} />
         <BrasaPointsSection content={content} />
         <ContactSection content={content} />
       </main>
 
       <Footer content={content} />
+      <CustomerChatWidget />
     </div>
   );
 }

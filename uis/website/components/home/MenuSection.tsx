@@ -1,10 +1,15 @@
+import Link from "next/link";
+
 import type { TranslationDictionary } from "@/lib/home-content";
+import { pickupContent } from "@/lib/pickup-content";
 
 interface MenuSectionProps {
   content: TranslationDictionary;
+  language: "en" | "es";
 }
 
-export function MenuSection({ content }: MenuSectionProps): React.JSX.Element {
+export function MenuSection({ content, language }: MenuSectionProps): React.JSX.Element {
+  const pickupCopy = pickupContent[language];
   return (
     <section
       id="menu"
@@ -31,10 +36,15 @@ export function MenuSection({ content }: MenuSectionProps): React.JSX.Element {
           <p className="mt-3 text-sm font-semibold uppercase tracking-[0.12em] text-white/50">
             {content.menuTeaserLine}
           </p>
-          <a href="/menu" className="button-primary mt-7 inline-flex">
-            {content.menuCta}
-            <span aria-hidden="true">→</span>
-          </a>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="/menu" className="button-primary inline-flex">
+              {content.menuCta}
+              <span aria-hidden="true">→</span>
+            </a>
+            <Link href="/pickup" className="button-secondary inline-flex">
+              {pickupCopy.navPickup}
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 self-end">

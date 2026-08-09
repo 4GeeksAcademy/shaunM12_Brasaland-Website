@@ -26,12 +26,10 @@ from suppliers import repository as suppliers_repository
 # Default actor when seeding outside an authenticated request.
 _DEFAULT_USER_UUID = "1"
 
-_INACTIVE_SKUS = frozenset({
-    "BRS-OCT-001",
-    "BRS-CRAB-001",
-    "BRS-FISH-007",
-    "BRS-PKG-010",
-})
+def _inactive_skus_from_catalogue() -> frozenset[str]:
+    return frozenset(
+        row["sku"] for row in INGREDIENTS if row.get("is_active") is False
+    )
 
 
 def ensure_inventory_schema(session: Session) -> None:
@@ -62,7 +60,7 @@ def ensure_inventory_schema(session: Session) -> None:
             "NOT NULL DEFAULT 10"
         )
     )
-    for sku in _INACTIVE_SKUS:
+    for sku in _inactive_skus_from_catalogue():
         session.connection().execute(
             text("UPDATE ingredient SET is_active = FALSE WHERE sku = :sku"),
             {"sku": sku},

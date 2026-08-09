@@ -4,9 +4,22 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const apiOrigin =
+  process.env.WEBSITE_API_PROXY_TARGET ??
+  process.env.BACKOFFICE_API_PROXY_TARGET ??
+  "http://127.0.0.1:8000";
+
 const nextConfig = {
   turbopack: {
     root: __dirname,
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/customer/chat/:path*",
+        destination: `${apiOrigin}/customer/chat/:path*`,
+      },
+    ];
   },
   images: {
     remotePatterns: [

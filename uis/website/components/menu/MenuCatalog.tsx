@@ -1,3 +1,4 @@
+import { AddToCartButton } from "@/components/pickup/AddToCartButton";
 import type { SupportedLanguage } from "@/lib/home-content";
 import {
   brasalandMenu,
@@ -40,7 +41,7 @@ export function MenuCatalog({ language }: MenuCatalogProps): React.JSX.Element {
       </nav>
 
       <div className="menu-sections">
-        {menu.sections.map((section) => (
+        {menu.sections.map((section, sectionIndex) => (
           <section
             key={section.id}
             id={section.id}
@@ -51,13 +52,21 @@ export function MenuCatalog({ language }: MenuCatalogProps): React.JSX.Element {
               {section.title}
             </h2>
             <ul className="menu-item-list">
-              {section.items.map((item) => (
+              {section.items.map((item, itemIndex) => (
                 <li key={item.name} className="menu-item-row">
                   <div className="menu-item-copy">
                     <h3 className="menu-item-name">{item.name}</h3>
                     <p className="menu-item-description">{item.description}</p>
                   </div>
-                  <p className="menu-item-price">{getMenuPrice(item, language)}</p>
+                  <div className="menu-item-meta">
+                    <p className="menu-item-price">{getMenuPrice(item, language)}</p>
+                    <AddToCartButton
+                      sectionIndex={sectionIndex}
+                      itemIndex={itemIndex}
+                      item={item}
+                      language={language}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
