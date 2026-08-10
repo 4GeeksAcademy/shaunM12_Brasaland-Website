@@ -121,7 +121,7 @@ def test_knowledge_reindex_returns_status(knowledge_client, monkeypatch):
     import types
 
     fake_process = types.ModuleType("data.process.rag")
-    fake_process.setup = lambda dry_run=False: 14
+    fake_process.setup = lambda dry_run=False, audience="staff", language="en": 14
     monkeypatch.setitem(sys.modules, "data.process.rag", fake_process)
     if "data" not in sys.modules:
         sys.modules["data"] = types.ModuleType("data")

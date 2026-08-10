@@ -19,6 +19,10 @@ const nextConfig = {
         source: "/api/customer/chat/:path*",
         destination: `${apiOrigin}/customer/chat/:path*`,
       },
+      {
+        source: "/api/telemetry/:path*",
+        destination: `${apiOrigin}/telemetry/:path*`,
+      },
     ];
   },
   images: {

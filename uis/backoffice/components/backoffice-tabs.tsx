@@ -15,6 +15,7 @@ const TABS: BackofficeTab[] = [
   { href: "/", label: "Candidate Tracker" },
   { href: "/data-processing", label: "Data Processing" },
   { href: "/registration-analytics", label: "Registration Analytics" },
+  { href: "/website-analytics", label: "Website Analytics" },
   { href: "/incidents", label: "Incidents" },
   { href: "/suppliers", label: "Suppliers" },
   { href: "/inventory", label: "Inventory" },

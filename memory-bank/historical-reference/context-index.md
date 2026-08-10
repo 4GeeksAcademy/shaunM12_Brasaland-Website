@@ -47,6 +47,7 @@ Ordered index of historical reference context documents.
 - `context-28-milestone-10-real-time-systems-sse-p1.md` — **Milestone 10 Part 1:** RFP SSE notifications — `GET /rfp/events/stream`, in-memory pub/sub, refetch-then-SSE, `/rfp` UI (locked 2026-08-07; Part 2 is separate branch)
 - `context-28-milestone-10-real-time-systems-websocket-chat-streaming-p2.md` — **Milestone 10 Part 2:** Support Agent WebSocket chat streaming — `WS /agent/chat/ws`, pub/sub, abort, reconnect, `/support` UI (locked 2026-08-07; read Part 1 companion for SSE only)
 - `context-29-website-chatbot.md` — **Public website chatbot:** guest KB (EN+ES), customer guardrail harness fork, thin LangGraph, `POST /customer/chat/query`, rate limits, 144 eval rows + CI runner; decisions D1–D21 locked 2026-08-08 (supersedes context-21 non-goal for public chat only)
+- `context-30-website-telemetry.md` — **Public website telemetry (complete):** `website_public` domain (10 guest events), website client + contract evals + vitest, `GET /telemetry/report/website`, backoffice `/website-analytics` with Recharts; P30-0…P30-4 done; decisions D1–D16 locked 2026-08-10
 - Seed PDFs (when added): `assets/milestone-9/CONTEXT-brasaland-request-{1,2,3}.pdf` under `memory-bank/historical-reference/`
 
 ## Numbering Notes
@@ -68,4 +69,5 @@ Ordered index of historical reference context documents.
 - `context-27` is reserved for Milestone 9 agentic RFP workflow: Part 1 parent spec (`-p1`) plus companion `-p2` / `-p3` for generation/evaluation and HITL approval. **Not** `context-9` (error-handling).
 - `context-28` is reserved for Milestone 10 real-time systems: Part 1 SSE RFP notifications (`-sse-p1`); Part 2 WebSocket support chat streaming (`-websocket-chat-streaming-p2`) — separate branches/PRs.
 - `context-29` is reserved for the public website guest chatbot (customer KB, harness fork, public API, widget, eval harness — not Support Agent or `/knowledge`).
+- `context-30` is reserved for public website telemetry (guest events, website client capture, contract evals + vitest, `/website-analytics` dashboard + `/telemetry/report/website` — extends Milestone 6; P30-0…P30-4 complete; do not modify customer chat or Support Agent).
 - `context-9` currently has three related companion files by design.

@@ -46,6 +46,31 @@ def user_requests_memory_storage(question: str) -> bool:
     return any(match for match in explicit if match)
 
 
+def is_standalone_memory_approval(question: str) -> bool:
+    """True when the user is only approving storage, not proposing a new local fact."""
+    from agent.memory.proposal import is_bare_assent, matches_approve_with_memory_intent
+
+    text = (question or "").strip()
+    if is_bare_assent(text):
+        return True
+    if not matches_approve_with_memory_intent(text):
+        return False
+    return not _has_substantive_correction_content(text)
+
+
+def _has_substantive_correction_content(text: str) -> bool:
+    substantive = (
+        re.compile(r"\bAt\s+\S+", re.I),
+        re.compile(
+            r"\bnot\b.+\b(?:manual|procedure|standard|policy|kb|10pm|11pm)\b",
+            re.I,
+        ),
+        re.compile(r"\b(?:deliver\w*|supplier|close\w*|open\w*)\b", re.I),
+        re.compile(r"\bon\s+\w+days?\b", re.I),
+    )
+    return any(pattern.search(text) for pattern in substantive)
+
+
 def user_wants_memory_proposal(question: str) -> bool:
     """True when this turn should be allowed to stage a new memory proposal."""
     return looks_like_memory_correction(question) or user_requests_memory_storage(question)

@@ -221,6 +221,23 @@
         "location_filter_applied",
         "order_form_abandoned"
       ]
+    },
+    "website_public": {
+      "description": "Public website guest journeys: chatbot, mock pickup, loyalty CTA, language",
+      "source": "uis/website/",
+      "floor": false,
+      "events": [
+        "chatbot_opened",
+        "chatbot_message_sent",
+        "chatbot_error",
+        "pickup_cart_item_added",
+        "pickup_checkout_started",
+        "pickup_checkout_abandoned",
+        "pickup_order_placed",
+        "brasa_points_cta_clicked",
+        "language_switched",
+        "website_section_viewed"
+      ]
     }
   },
   "processing": {
@@ -246,7 +263,17 @@
         "session_expired",
         "ingredient_list_viewed",
         "location_filter_applied",
-        "order_form_abandoned"
+        "order_form_abandoned",
+        "chatbot_opened",
+        "chatbot_message_sent",
+        "chatbot_error",
+        "pickup_cart_item_added",
+        "pickup_checkout_started",
+        "pickup_checkout_abandoned",
+        "pickup_order_placed",
+        "brasa_points_cta_clicked",
+        "language_switched",
+        "website_section_viewed"
       ]
     }
   },
@@ -265,6 +292,16 @@
       "strategy": "idle_emit",
       "idleSeconds": 120,
       "key": ["sessionId", "form_type", "product_id"]
+    },
+    "pickup_checkout_abandoned": {
+      "strategy": "idle_emit",
+      "idleSeconds": 120,
+      "key": ["sessionId", "page_path"]
+    },
+    "website_section_viewed": {
+      "strategy": "debounce",
+      "windowSeconds": 30,
+      "key": ["sessionId", "section_id"]
     },
     "user_login_failed": {
       "strategy": "throttle",
@@ -791,6 +828,221 @@
           "items": { "type": "string" },
           "description": "Allowlisted field names only, e.g. product_id, quantity"
         }
+      }
+    },
+    "chatbot_opened": {
+      "event_type": "chatbot_opened",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest opened the public website chat widget",
+      "trigger": "CustomerChatWidget FAB opens chat panel",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] }
+      }
+    },
+    "chatbot_message_sent": {
+      "event_type": "chatbot_message_sent",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest sent a chat message that received a successful API response",
+      "trigger": "CustomerChatWidget after postCustomerChatQuery success",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "message_length", "turn_index"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "message_length": { "type": "integer", "required": true, "minimum": 0 },
+        "turn_index": { "type": "integer", "required": true, "minimum": 1 }
+      }
+    },
+    "pickup_cart_item_added": {
+      "event_type": "pickup_cart_item_added",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest added a menu item to the mock pickup cart",
+      "trigger": "AddToCartButton handleAdd",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": [
+        "page_path",
+        "language",
+        "product_key",
+        "section_index",
+        "item_index",
+        "quantity_after"
+      ],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "product_key": { "type": "string", "required": true },
+        "section_index": { "type": "integer", "required": true, "minimum": 0 },
+        "item_index": { "type": "integer", "required": true, "minimum": 0 },
+        "quantity_after": { "type": "integer", "required": true, "minimum": 1 }
+      }
+    },
+    "pickup_checkout_started": {
+      "event_type": "pickup_checkout_started",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest opened mock pickup checkout with items in cart",
+      "trigger": "PickupCheckoutView mount with non-empty cart",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "item_count", "unit_count"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "item_count": { "type": "integer", "required": true, "minimum": 1 },
+        "unit_count": { "type": "integer", "required": true, "minimum": 1 }
+      }
+    },
+    "pickup_order_placed": {
+      "event_type": "pickup_order_placed",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest placed a mock pickup order (sessionStorage demo flow)",
+      "trigger": "PickupCheckoutView after writeLastPickupOrder",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": [
+        "page_path",
+        "language",
+        "order_id",
+        "location_id",
+        "item_count",
+        "unit_count",
+        "is_demo"
+      ],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "order_id": { "type": "string", "required": true },
+        "location_id": { "type": "integer", "required": true, "minimum": 1, "maximum": 14 },
+        "item_count": { "type": "integer", "required": true, "minimum": 1 },
+        "unit_count": { "type": "integer", "required": true, "minimum": 1 },
+        "is_demo": { "type": "boolean", "required": true }
+      }
+    },
+    "brasa_points_cta_clicked": {
+      "event_type": "brasa_points_cta_clicked",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest clicked the Brasa Points loyalty CTA on the public site",
+      "trigger": "BrasaPointsSection CTA click",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "cta_target", "section_id"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "cta_target": { "type": "string", "required": true },
+        "section_id": { "type": "string", "required": true }
+      }
+    },
+    "language_switched": {
+      "event_type": "language_switched",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest switched public site language (EN/ES)",
+      "trigger": "LanguageSwitcher button click",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "from_language", "to_language"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "from_language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "to_language": { "type": "string", "required": true, "enum": ["en", "es"] }
+      }
+    },
+    "chatbot_error": {
+      "event_type": "chatbot_error",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest chat request failed (rate limit, network, or service error)",
+      "trigger": "CustomerChatWidget catch after postCustomerChatQuery failure",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "error_kind"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "error_kind": {
+          "type": "string",
+          "required": true,
+          "enum": ["rate_limited", "network_error", "service_unavailable", "unknown"]
+        }
+      }
+    },
+    "pickup_checkout_abandoned": {
+      "event_type": "pickup_checkout_abandoned",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest idle on mock pickup checkout for 120s without placing order",
+      "trigger": "PickupCheckoutView idle hook after fields touched",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "item_count", "unit_count", "fields_completed"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "item_count": { "type": "integer", "required": true, "minimum": 1 },
+        "unit_count": { "type": "integer", "required": true, "minimum": 1 },
+        "fields_completed": {
+          "type": "array",
+          "required": true,
+          "items": { "type": "string" },
+          "description": "Allowlisted checkout field names only, e.g. guest_name, email"
+        }
+      }
+    },
+    "website_section_viewed": {
+      "event_type": "website_section_viewed",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Home page section scrolled into view (Intersection Observer)",
+      "trigger": "TelemetrySection wrapper on public home sections",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "section_id"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "section_id": { "type": "string", "required": true }
       }
     }
   }

@@ -124,7 +124,11 @@ def test_context19_holdout_metrics_unchanged():
     y_pred = artifacts.model.predict(matrices.x_test)
     from data.forecasting.evaluate import evaluate_forecast
 
-    metrics = evaluate_forecast(matrices.y_test, y_pred)
+    metrics = evaluate_forecast(
+        matrices.y_test,
+        y_pred,
+        y_train=matrices.y_train,
+    )
     payload = metrics.as_dict()
     assert set(payload) == {"mse", "mape_pct", "psi", "gini", "k2"}
     assert payload["mape_pct"] > 0.0

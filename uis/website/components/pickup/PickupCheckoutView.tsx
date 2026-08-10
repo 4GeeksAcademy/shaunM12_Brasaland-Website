@@ -1,11 +1,16 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { usePickupCart } from "@/context/PickupCartProvider";
+import {
+  resolvePickupCheckoutFieldsCompleted,
+  usePickupCheckoutAbandonment,
+} from "@/hooks/usePickupCheckoutAbandonment";
 import type { SupportedLanguage } from "@/lib/home-content";
+import { cartItemCount } from "@/lib/pickup-cart";
 import { pickupContent } from "@/lib/pickup-content";
 import {
   createDemoOrderId,
@@ -13,6 +18,7 @@ import {
   type PickupOrderRecord,
 } from "@/lib/pickup-order";
 import { RESTAURANT_LOCATIONS } from "@/lib/restaurant-locations";
+import { currentPagePath, track } from "@/lib/telemetry";
 
 interface PickupCheckoutViewProps {
   language: SupportedLanguage;
@@ -24,11 +30,47 @@ export function PickupCheckoutView({
   const router = useRouter();
   const { items, clearCart } = usePickupCart();
   const copy = pickupContent[language];
+  const checkoutStartedRef = useRef(false);
   const [guestName, setGuestName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [locationId, setLocationId] = useState("");
   const [notes, setNotes] = useState("");
+
+  const lineCount = items.length;
+  const unitCount = useMemo(() => cartItemCount(items), [items]);
+  const fieldsCompleted = useMemo(
+    () =>
+      resolvePickupCheckoutFieldsCompleted({
+        guestName,
+        email,
+        phone,
+        locationId,
+        notes,
+      }),
+    [email, guestName, locationId, notes, phone],
+  );
+
+  usePickupCheckoutAbandonment({
+    language,
+    itemCount: lineCount,
+    unitCount,
+    fieldsCompleted,
+    active: lineCount > 0,
+  });
+
+  useEffect(() => {
+    if (lineCount === 0 || checkoutStartedRef.current) {
+      return;
+    }
+    checkoutStartedRef.current = true;
+    track("pickup_checkout_started", {
+      page_path: currentPagePath(),
+      language,
+      item_count: lineCount,
+      unit_count: unitCount,
+    });
+  }, [language, lineCount, unitCount]);
 
   const locationOptions = useMemo(
     () =>
@@ -74,6 +116,15 @@ export function PickupCheckoutView({
     };
 
     writeLastPickupOrder(order);
+    track("pickup_order_placed", {
+      page_path: currentPagePath(),
+      language,
+      order_id: order.orderId,
+      location_id: selectedLocation.id,
+      item_count: lineCount,
+      unit_count: unitCount,
+      is_demo: true,
+    });
     clearCart();
     router.push("/pickup/confirmation");
   }

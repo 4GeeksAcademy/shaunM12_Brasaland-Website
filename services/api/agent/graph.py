@@ -212,6 +212,7 @@ def resolve_memory_proposal_node(state: AgentState) -> dict[str, Any]:
             MEMORY_NO_PENDING_APPROVE_MESSAGE,
             MEMORY_NO_PENDING_BARE_ASSENT_MESSAGE,
         )
+        from agent.memory.correction_intent import is_standalone_memory_approval
         from agent.memory.proposal import is_bare_assent, matches_approve_with_memory_intent
 
         question = state.get("question") or ""
@@ -225,7 +226,9 @@ def resolve_memory_proposal_node(state: AgentState) -> dict[str, Any]:
                     action="bare_assent_no_pending",
                 ),
             }
-        if matches_approve_with_memory_intent(question):
+        if matches_approve_with_memory_intent(question) and is_standalone_memory_approval(
+            question
+        ):
             return {
                 "answer": MEMORY_NO_PENDING_APPROVE_MESSAGE,
                 "route": "memory_reject",

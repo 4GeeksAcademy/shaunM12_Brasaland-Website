@@ -140,6 +140,11 @@ TELEMETRY_SAMPLE_RATE = float(os.getenv("TELEMETRY_SAMPLE_RATE", "1.0"))
 TELEMETRY_PHASE_MODE = os.getenv("TELEMETRY_PHASE_MODE", "storage").strip().lower()
 # Stub/ingestion endpoint path used by frontend telemetry service.
 TELEMETRY_ENDPOINT = os.getenv("TELEMETRY_ENDPOINT", "/telemetry/events")
+# When true, GET /telemetry/report/website requires a valid backoffice JWT (P30-4).
+TELEMETRY_WEBSITE_REPORT_REQUIRE_AUTH = (
+    os.getenv("TELEMETRY_WEBSITE_REPORT_REQUIRE_AUTH", "false").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
 
 # --- Qdrant / RAG (Milestone 7 / context-21) ---------------------------------
 QDRANT_URL = (

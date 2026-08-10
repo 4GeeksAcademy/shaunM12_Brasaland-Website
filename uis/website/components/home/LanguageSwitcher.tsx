@@ -1,4 +1,7 @@
+"use client";
+
 import type { SupportedLanguage } from "@/lib/home-content";
+import { currentPagePath, track } from "@/lib/telemetry";
 
 interface LanguageSwitcherProps {
   language: SupportedLanguage;
@@ -11,6 +14,18 @@ export function LanguageSwitcher({
   onLanguageChange,
   ariaLabel,
 }: LanguageSwitcherProps): React.JSX.Element {
+  function handleLanguageClick(nextLanguage: SupportedLanguage): void {
+    if (nextLanguage === language) {
+      return;
+    }
+    track("language_switched", {
+      page_path: currentPagePath(),
+      from_language: language,
+      to_language: nextLanguage,
+    });
+    onLanguageChange(nextLanguage);
+  }
+
   return (
     <div className="control-pill" role="group" aria-label={ariaLabel}>
       {(["es", "en"] as const).map((nextLanguage) => {
@@ -20,7 +35,7 @@ export function LanguageSwitcher({
           <button
             key={nextLanguage}
             type="button"
-            onClick={() => onLanguageChange(nextLanguage)}
+            onClick={() => handleLanguageClick(nextLanguage)}
             aria-pressed={isActive}
             className={`language-button ${isActive ? "language-button-active" : ""}`}
           >

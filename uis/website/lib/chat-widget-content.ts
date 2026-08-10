@@ -9,6 +9,9 @@ export interface ChatWidgetCopy {
   subtitle: string;
   placeholder: string;
   sendLabel: string;
+  stopLabel: string;
+  clearLabel: string;
+  stoppedMessage: string;
   thinkingLabel: string;
   emptyHint: string;
   inputHint: string;
@@ -27,6 +30,9 @@ export const chatWidgetCopy: Record<SupportedLanguage, ChatWidgetCopy> = {
     subtitle: "Menu, hours, Brasa Points, and allergens",
     placeholder: "Ask about hours, menu, or pickup…",
     sendLabel: "Send message",
+    stopLabel: "Stop response",
+    clearLabel: "New chat",
+    stoppedMessage: "Response stopped.",
     thinkingLabel: "Assistant is typing",
     emptyHint: "Hi — I can help with menu items, restaurant hours, Brasa Points, and allergen questions.",
     inputHint: "Enter to send · Shift+Enter for a new line",
@@ -47,6 +53,9 @@ export const chatWidgetCopy: Record<SupportedLanguage, ChatWidgetCopy> = {
     subtitle: "Menu, horarios, Brasa Points y alergenos",
     placeholder: "Pregunta por horarios, menu o pickup…",
     sendLabel: "Enviar mensaje",
+    stopLabel: "Detener respuesta",
+    clearLabel: "Nuevo chat",
+    stoppedMessage: "Respuesta detenida.",
     thinkingLabel: "El asistente esta escribiendo",
     emptyHint: "Hola — puedo ayudarte con el menu, horarios, Brasa Points y preguntas de alergenos.",
     inputHint: "Enter para enviar · Shift+Enter para nueva linea",

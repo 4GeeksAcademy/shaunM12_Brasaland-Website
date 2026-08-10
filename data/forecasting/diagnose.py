@@ -367,7 +367,11 @@ def _holdout_mape_pct(frame: pd.DataFrame | None = None) -> float:
 
     artifacts, matrices = train_sales_model(frame)
     y_pred = artifacts.model.predict(matrices.x_test)
-    return evaluate_forecast(matrices.y_test, y_pred).mape_pct
+    return evaluate_forecast(
+        matrices.y_test,
+        y_pred,
+        y_train=matrices.y_train,
+    ).mape_pct
 
 
 def plot_v9_learning_curve(
