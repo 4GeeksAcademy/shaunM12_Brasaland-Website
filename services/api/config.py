@@ -182,3 +182,8 @@ CUSTOMER_CHAT_RATE_LIMIT_IP_PER_MIN = int(
 CUSTOMER_CHAT_RATE_LIMIT_SESSION_PER_MIN = int(
     os.getenv("CUSTOMER_CHAT_RATE_LIMIT_SESSION_PER_MIN", "40")
 )
+
+# --- Brasa Points registration (context-31 P31-1) ------------------------------
+REGISTRATIONS_RATE_LIMIT_IP_PER_MIN = int(
+    os.getenv("REGISTRATIONS_RATE_LIMIT_IP_PER_MIN", "10")
+)

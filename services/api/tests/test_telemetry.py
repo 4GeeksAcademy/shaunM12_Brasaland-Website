@@ -42,6 +42,9 @@ def test_load_event_schemas_has_website_public_events():
         "brasa_points_cta_clicked",
         "language_switched",
         "website_section_viewed",
+        "registration_started",
+        "registration_submitted",
+        "registration_failed",
     ]
 
 

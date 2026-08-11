@@ -60,12 +60,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className={`${displayFont.variable} ${bodyFont.variable} brand-body antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
+      </head>
+      <body className={`${displayFont.variable} ${bodyFont.variable} brand-body antialiased`}>
         <ThemeProvider>
           <PickupCartProvider>{children}</PickupCartProvider>
         </ThemeProvider>

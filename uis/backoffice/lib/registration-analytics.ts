@@ -48,14 +48,22 @@ function normalizeCountryFilter(value?: string): CountryFilter {
   return ALL_COUNTRIES_FILTER;
 }
 
+function startOfUtcDay(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+function todayUtc(): Date {
+  return startOfUtcDay(new Date());
+}
+
 function normalizeReferenceDate(value?: string): Date {
   if (!value) {
-    return new Date("2026-04-23T00:00:00.000Z");
+    return todayUtc();
   }
 
   const parsed = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime())) {
-    return new Date("2026-04-23T00:00:00.000Z");
+    return todayUtc();
   }
 
   return parsed;

@@ -1,10 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_REGISTRATIONS } from "@/app/registration-analytics/registration-core/sample-data";
 import {
   buildRegistrationDashboard,
   REGISTRATION_COUNTRY_OPTIONS,
-} from "../lib/registration-analytics";
+} from "@/lib/registration-analytics";
+
+vi.mock("@/app/registration-analytics/registration-core/data-source", () => ({
+  getRegistrations: vi.fn(async () => SAMPLE_REGISTRATIONS),
+}));
 
 describe("registration analytics dashboard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("builds deterministic registration totals for all countries", async () => {
     const report = await buildRegistrationDashboard({
       country: "",
@@ -51,8 +61,18 @@ describe("registration analytics dashboard", () => {
       referenceDate: "invalid-date",
     });
 
+    const today = new Date().toISOString().slice(0, 10);
+
     expect(report.countryFilter).toBe("All");
-    expect(report.referenceDate).toBe("2026-04-23");
+    expect(report.referenceDate).toBe(today);
+  });
+
+  it("defaults the reference date to today when omitted", async () => {
+    const report = await buildRegistrationDashboard({
+      country: "",
+    });
+
+    expect(report.referenceDate).toBe(new Date().toISOString().slice(0, 10));
   });
 
   it("exports the expected country options", () => {

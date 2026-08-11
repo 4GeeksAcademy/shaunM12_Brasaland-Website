@@ -67,6 +67,10 @@ const nextConfig = {
         source: "/api/rfp/:path*",
         destination: `${apiOrigin}/rfp/:path*`,
       },
+      {
+        source: "/api/registrations/:path*",
+        destination: `${apiOrigin}/registrations/:path*`,
+      },
     ];
   },
 };

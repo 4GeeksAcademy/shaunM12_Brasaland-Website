@@ -24,6 +24,9 @@ WEBSITE_PUBLIC_EVENTS = [
     "brasa_points_cta_clicked",
     "language_switched",
     "website_section_viewed",
+    "registration_started",
+    "registration_submitted",
+    "registration_failed",
 ]
 
 

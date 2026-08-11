@@ -236,7 +236,10 @@
         "pickup_order_placed",
         "brasa_points_cta_clicked",
         "language_switched",
-        "website_section_viewed"
+        "website_section_viewed",
+        "registration_started",
+        "registration_submitted",
+        "registration_failed"
       ]
     }
   },
@@ -273,7 +276,10 @@
         "pickup_order_placed",
         "brasa_points_cta_clicked",
         "language_switched",
-        "website_section_viewed"
+        "website_section_viewed",
+        "registration_started",
+        "registration_submitted",
+        "registration_failed"
       ]
     }
   },
@@ -948,7 +954,7 @@
       "domain": "website_public",
       "courseFloor": false,
       "description": "Guest clicked the Brasa Points loyalty CTA on the public site",
-      "trigger": "BrasaPointsSection CTA click",
+      "trigger": "HeroSection or BrasaPointsSection primary CTA click",
       "schemaVersion": 2,
       "processing": "batch",
       "kpiLinks": [],
@@ -1043,6 +1049,71 @@
         "page_path": { "type": "string", "required": true },
         "language": { "type": "string", "required": true, "enum": ["en", "es"] },
         "section_id": { "type": "string", "required": true }
+      }
+    },
+    "registration_started": {
+      "event_type": "registration_started",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest opened the Brasa Points registration page",
+      "trigger": "RegisterPage mount (once per visit via useRef Strict Mode guard)",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] }
+      }
+    },
+    "registration_submitted": {
+      "event_type": "registration_submitted",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Guest successfully submitted Brasa Points registration (API 201)",
+      "trigger": "RegisterForm after successful POST /api/registrations",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "field_count"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "field_count": { "type": "integer", "required": true, "minimum": 1 }
+      }
+    },
+    "registration_failed": {
+      "event_type": "registration_failed",
+      "domain": "website_public",
+      "courseFloor": false,
+      "description": "Brasa Points registration attempt failed (validation, duplicate, rate limit, or network)",
+      "trigger": "RegisterForm on client validation fail or POST error response",
+      "schemaVersion": 2,
+      "processing": "batch",
+      "kpiLinks": [],
+      "sensitivity": "standard",
+      "containsPii": false,
+      "propertyAllowlist": ["page_path", "language", "failure_kind", "field_error_count"],
+      "properties": {
+        "page_path": { "type": "string", "required": true },
+        "language": { "type": "string", "required": true, "enum": ["en", "es"] },
+        "failure_kind": {
+          "type": "string",
+          "required": true,
+          "enum": [
+            "client_validation",
+            "server_validation",
+            "duplicate",
+            "rate_limited",
+            "network_error",
+            "unknown"
+          ]
+        },
+        "field_error_count": { "type": "integer", "required": true, "minimum": 0 }
       }
     }
   }

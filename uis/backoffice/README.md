@@ -13,7 +13,8 @@ Internal Next.js + TypeScript ops app (incidents, suppliers, inventory, reportin
 | `/` | Executive Assistant talent pipeline (4Geeks tracker) |
 | `/candidates/[id]` | Candidate detail |
 | `/data-processing` | Milestone 2 ops dashboard (`src/` logic) |
-| `/registration-analytics` | Brasa Points registration analytics |
+| `/registration-analytics` | Brasa Points registration analytics — live Postgres via `GET /registrations` (client-side load) |
+| `/website-analytics` | Public website telemetry — chat, pickup, CTAs, registration funnel (`GET /telemetry/report/website`) |
 | `/incidents` | Incident manager + CSV analyzer |
 | `/incidents/[id]` | Incident detail |
 | `/suppliers` | Supplier directory |
@@ -24,8 +25,9 @@ Internal Next.js + TypeScript ops app (incidents, suppliers, inventory, reportin
 | `/inventory/orders/outbound` | Log outbound consumption/waste |
 | `/inventory/orders` | Combined order history (read-only) |
 | `/reporting` | Weekly location KPI dashboard |
+| `/rfp`, `/rfp/[id]` | RFP intake, draft review, approval, final document + live SSE ticket feed |
 | `/knowledge` | RAG knowledge query + reindex (needs Qdrant) |
-| `/support` | LangGraph support agent query (needs Qdrant; optional `thread_id` for memory propose/confirm; UI coaching for approve phrasing) |
+| `/support` | LangGraph support agent — **WebSocket** streaming chat (needs Qdrant; MCP for incidents) |
 | `/account/profile` | User profile |
 | `/account/users` | User admin (admin only) |
 
@@ -72,7 +74,7 @@ npm install
 npm run dev    # http://localhost:3000
 ```
 
-Env is loaded from the **repo root** `.env` (see `/.env.example`). The public marketing site is a separate app: `cd uis/website && npm run dev -- -p 3001`.
+Env is loaded from the **repo root** `.env` (see `/.env.example`). The public marketing site is a separate app: `cd uis/website && npm run dev` → http://localhost:3001 (Docker Compose `ui` service uses **3000** for website, **3001** for backoffice).
 
 ### API proxy (Next.js rewrites)
 
@@ -87,12 +89,14 @@ Same-origin browser calls use `uis/backoffice/next.config.mjs`:
 | `/api/knowledge/*` | `/knowledge/*` |
 | `/api/agent/*` | `/agent/*` |
 | `/api/telemetry/*` | `/telemetry/*` |
+| `/api/registrations/*` | `/registrations/*` |
+| `/api/rfp/*` | `/rfp/*` |
 | `/api/tasks/*` | `/tasks/*` |
 | `/auth/*`, `/users/*` | same path on API (first-party cookies) |
 
 Set `BACKOFFICE_API_PROXY_TARGET=http://127.0.0.1:8000` (legacy alias: `INCIDENTS_API_PROXY_TARGET`).
 
-Optional **direct FastAPI** overrides (bypass Next proxy): `NEXT_PUBLIC_INCIDENTS_API_BASE_URL`, `NEXT_PUBLIC_SUPPLIERS_API_BASE_URL`, `NEXT_PUBLIC_INVENTORY_API_BASE_URL`, `NEXT_PUBLIC_REPORTING_API_BASE_URL`, `NEXT_PUBLIC_KNOWLEDGE_API_BASE_URL`, `NEXT_PUBLIC_AGENT_API_BASE_URL`, `NEXT_PUBLIC_TASKS_API_BASE_URL`, `NEXT_PUBLIC_TELEMETRY_API_BASE_URL`, plus `NEXT_PUBLIC_TELEMETRY_ENDPOINT` for the browser telemetry POST path.
+Optional **direct FastAPI** overrides (bypass Next proxy): `NEXT_PUBLIC_INCIDENTS_API_BASE_URL`, `NEXT_PUBLIC_SUPPLIERS_API_BASE_URL`, `NEXT_PUBLIC_INVENTORY_API_BASE_URL`, `NEXT_PUBLIC_REPORTING_API_BASE_URL`, `NEXT_PUBLIC_KNOWLEDGE_API_BASE_URL`, `NEXT_PUBLIC_AGENT_API_BASE_URL`, `NEXT_PUBLIC_REGISTRATIONS_API_BASE_URL`, `NEXT_PUBLIC_TASKS_API_BASE_URL`, `NEXT_PUBLIC_TELEMETRY_API_BASE_URL`, plus `NEXT_PUBLIC_TELEMETRY_ENDPOINT` for the browser telemetry POST path.
 
 External tracker: `NEXT_PUBLIC_TRACKER_API_BASE_URL`.
 

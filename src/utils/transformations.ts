@@ -3,6 +3,7 @@ import {
   BrasaPointsRegistration,
   City,
   Country,
+  COUNTRY_TO_CITIES,
   DietaryPreference,
   DiscoveryChannel,
 } from "../types/models";
@@ -35,6 +36,18 @@ function roundToTwoDecimals(value: number): number {
   return Number(value.toFixed(2));
 }
 
+function emptyCityCounts(): Record<City, number> {
+  const counts = {} as Record<City, number>;
+
+  for (const cities of Object.values(COUNTRY_TO_CITIES)) {
+    for (const city of cities) {
+      counts[city] = 0;
+    }
+  }
+
+  return counts;
+}
+
 export function summarizeNumbers(values: number[]): NumericSummary {
   if (values.length === 0) {
     return {
@@ -64,13 +77,7 @@ export function buildRegistrationReport(
     "United States": 0,
   };
 
-  const registrationsByCity: Record<City, number> = {
-    "Medellín": 0,
-    "Bogotá": 0,
-    Cali: 0,
-    Miami: 0,
-    Orlando: 0,
-  };
+  const registrationsByCity = emptyCityCounts();
 
   const registrationsByDiscoveryChannel: Record<DiscoveryChannel, number> = {
     "Social media": 0,
@@ -93,7 +100,13 @@ export function buildRegistrationReport(
   registrations.forEach((registration) => {
     registrationsByCountry[registration.country] += 1;
     registrationsByCity[registration.city] += 1;
-    registrationsByDiscoveryChannel[registration.howDidYouFindUs] += 1;
+
+    if (
+      registration.howDidYouFindUs &&
+      registration.howDidYouFindUs in registrationsByDiscoveryChannel
+    ) {
+      registrationsByDiscoveryChannel[registration.howDidYouFindUs as DiscoveryChannel] += 1;
+    }
 
     registration.dietaryPreferences.forEach((preference) => {
       dietaryPreferenceSelections[preference] += 1;
@@ -106,6 +119,8 @@ export function buildRegistrationReport(
     ages.push(calculateAge(registration.dateOfBirth, referenceDate));
   });
 
+  const validAges = ages.filter((age) => age >= 0);
+
   return {
     totalRegistrations: registrations.length,
     registrationsByCountry,
@@ -113,7 +128,7 @@ export function buildRegistrationReport(
     registrationsByDiscoveryChannel,
     dietaryPreferenceSelections,
     emailOptInCount,
-    ageSummary: summarizeNumbers(ages),
+    ageSummary: summarizeNumbers(validAges),
   };
 }
 
@@ -125,13 +140,7 @@ export function buildLocationDistributionReport(
     "United States": 0,
   };
 
-  const locationsByCity: Record<City, number> = {
-    "Medellín": 0,
-    "Bogotá": 0,
-    Cali: 0,
-    Miami: 0,
-    Orlando: 0,
-  };
+  const locationsByCity = emptyCityCounts();
 
   locations.forEach((location) => {
     locationsByCountry[location.country] += 1;

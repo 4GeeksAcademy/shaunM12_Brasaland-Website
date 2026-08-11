@@ -10,8 +10,11 @@ const apiOrigin =
   "http://127.0.0.1:8000";
 
 const nextConfig = {
+  experimental: {
+    externalDir: true,
+  },
   turbopack: {
-    root: __dirname,
+    root: path.resolve(__dirname, "../.."),
   },
   async rewrites() {
     return [
@@ -22,6 +25,10 @@ const nextConfig = {
       {
         source: "/api/telemetry/:path*",
         destination: `${apiOrigin}/telemetry/:path*`,
+      },
+      {
+        source: "/api/registrations/:path*",
+        destination: `${apiOrigin}/registrations/:path*`,
       },
     ];
   },

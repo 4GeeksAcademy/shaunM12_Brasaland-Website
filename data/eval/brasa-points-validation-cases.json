@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "description": "Shared Brasa Points registration validation cases for TS + Python parity (context-31 D19).",
+  "referenceDate": "2026-04-23T00:00:00.000Z",
+  "cases": [
+    {
+      "id": "happy_path",
+      "payload": {
+        "fullName": "Ana Diaz",
+        "email": "ana@example.com",
+        "phone": "+57 300 123 4567",
+        "country": "Colombia",
+        "city": "Medellín",
+        "favoriteBrasalandLocation": "Brasaland Medellín Centro",
+        "dietaryPreferences": ["No restrictions"],
+        "howDidYouFindUs": "Social media",
+        "dateOfBirth": "1995-05-10",
+        "acceptsProgramTerms": true,
+        "wantsEmailOffers": false
+      },
+      "expectedValid": true,
+      "expectedErrors": {}
+    },
+    {
+      "id": "multi_field_invalid",
+      "payload": {
+        "fullName": "Ana",
+        "email": "anaexample.com",
+        "phone": "3001234567",
+        "country": "Colombia",
+        "howDidYouFindUs": "",
+        "dateOfBirth": "2010-01-01",
+        "acceptsProgramTerms": false,
+        "dietaryPreferences": []
+      },
+      "expectedValid": false,
+      "expectedErrors": {
+        "fullName": "Enter your full name (first and last name)",
+        "email": "Enter a valid email (example: <name@email.com>)",
+        "phone": "Enter a valid phone number for the selected country",
+        "favoriteBrasalandLocation": "Select your favorite Brasaland location",
+        "dateOfBirth": "You must be 18 or older to register for Brasa Points",
+        "acceptsProgramTerms": "You must accept the Brasa Points program terms to continue"
+      }
+    },
+    {
+      "id": "invalid_favorite_location",
+      "payload": {
+        "fullName": "Ana Diaz",
+        "email": "ana@example.com",
+        "phone": "+57 300 123 4567",
+        "country": "Colombia",
+        "favoriteBrasalandLocation": "Brasaland Miami Brickell",
+        "dietaryPreferences": ["No restrictions"],
+        "howDidYouFindUs": "Social media",
+        "dateOfBirth": "1995-05-10",
+        "acceptsProgramTerms": true,
+        "wantsEmailOffers": false
+      },
+      "expectedValid": false,
+      "expectedErrors": {
+        "favoriteBrasalandLocation": "Select a valid Brasaland location for your country"
+      }
+    }
+  ]
+}

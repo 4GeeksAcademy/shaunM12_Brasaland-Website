@@ -229,6 +229,9 @@ WEBSITE_PUBLIC_EVENT_TYPES = [
     "brasa_points_cta_clicked",
     "language_switched",
     "website_section_viewed",
+    "registration_started",
+    "registration_submitted",
+    "registration_failed",
 ]
 
 WEBSITE_PICKUP_FUNNEL_STEPS = [

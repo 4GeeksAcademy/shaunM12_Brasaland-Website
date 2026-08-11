@@ -18,7 +18,9 @@ FastAPI service for Brasaland backoffice: auth, suppliers, inventory, centralize
 | `agent/` | LangGraph support agent (`POST /agent/query`; SQLite checkpoint — context-23; MEM-092 memory in `agent/memory/`) |
 | `celery_app.py` | Celery app (Redis broker + result backend) + async pipeline task |
 | `job_runner/` | Nightly job status (`reporting.job_runs`) — used by `scripts/nightly_export.py` |
-| `seeds/` | Demo/bootstrap loaders (suppliers, inventory, incidents, telemetry) |
+| `registrations/` | Brasa Points guest POST + JWT GET (`POST /registrations`, `GET /registrations`) |
+| `customer_chat/` | Public website chatbot (`POST /customer/chat/query`; guardrails test routes) |
+| `seeds/` | Demo/bootstrap loaders (suppliers, inventory, incidents, telemetry, registrations) |
 | `config.py`, `database.py` | Env / TinyDB + Postgres helpers |
 
 Uses **[uv](https://docs.astral.sh/uv/)**. Venv: `services/api/.venv` (never commit).
@@ -48,6 +50,8 @@ cp ../../.env.example ../../.env
 | `EMAIL_PROVIDER` | `console` (default) / `resend` / `sendgrid` |
 | `EMAIL_FROM`, `RESEND_API_KEY`, `SENDGRID_API_KEY` | Mail sender config |
 | `PASSWORD_RESET_EXPIRES_MINUTES`, `RESET_REQUESTS_PER_HOUR` | Reset token / rate limits |
+| `REGISTRATIONS_RATE_LIMIT_IP_PER_MIN` | Brasa Points guest POST rate limit (default 10/min per IP) |
+| `TELEMETRY_WEBSITE_REPORT_REQUIRE_AUTH` | When `true`, JWT required for `GET /telemetry/report/website` (default `false`) |
 | `QDRANT_URL`, `QDRANT_COLLECTION`, `EMBEDDING_*`, `GENERATION_*` | Knowledge RAG (context-21); see root `.env.example` |
 | `AGENT_CHECKPOINT_DB_PATH` | Support Agent LangGraph SQLite checkpointer (default `data/agent/checkpoints.db`) |
 | `AGENT_MCP_SERVER_URL` | MCP company-tools URL for incident ops (default `http://127.0.0.1:8765`; context-24) |
@@ -137,10 +141,12 @@ JWT bearer on supplier, incident, inventory, reporting, knowledge, agent, and mo
 | Incidents | `/incidents` | CRUD/list/summary/status; `POST …/analyze`, `GET …/results/export` |
 | Suppliers | `/suppliers` | CRUD-ish register/list/detail; rate, status, notes patches |
 | Inventory | `/inventory` | Products and inbound/outbound orders |
-| Telemetry | `/telemetry` | Ingest + report |
+| Telemetry | `/telemetry` | Ingest; inventory report; **`GET /telemetry/report/website`** (guest funnel KPIs) |
+| Registrations | `/registrations` | Guest `POST` (rate-limited, public); staff `GET` (JWT). See [Brasa Points registration](#brasa-points-registration-context-31) |
+| Customer chat | `/customer/chat` | **`POST /query`** — public website widget (rate-limited; no JWT). Spec: [context-29](../../memory-bank/historical-reference/context-29-website-chatbot.md) |
 | Reporting | `/reporting` | Weekly location KPIs; `POST /reporting/pipeline-runs` (202 + `task_id` via Celery) |
 | Knowledge | `/knowledge` | `POST /knowledge/query`, `POST /knowledge/reindex` (Qdrant + LLM env required) |
-| Support Agent | `/agent` | `POST /agent/query` — LangGraph + optional `thread_id`; user-approved memory (MEM-092); same RAG env as Knowledge |
+| Support Agent | `/agent` | `POST /agent/query` — LangGraph + optional `thread_id`; **`WS /agent/chat/ws`** for `/support` UI streaming |
 | RFP workflow | `/rfp` | Milestone 9 — PDF intake → draft → approval → final document; see [RFP operator guide](#rfp-workflow-milestone-9) |
 
 ### RFP workflow (Milestone 9)
@@ -171,6 +177,47 @@ cd services/api && uv run pytest tests/test_rfp_approval_api.py tests/pipelines/
 
 Spec: [context-27 P1/P2/P3](../memory-bank/historical-reference/context-27-milestone-9-rfp-intake-routing-p1.md) companions in `memory-bank/historical-reference/`.
 
+### Brasa Points registration (Context 31)
+
+Guest loyalty signup persisted to Postgres; backoffice reads live data.
+
+| Route | Auth | Notes |
+| ----- | ---- | ----- |
+| `POST /registrations` | Public (rate-limited by IP) | 201 `{ id, createdAt }`; 422 validation; 409 duplicate; 429 rate limit |
+| `GET /registrations` | JWT (`get_current_user`) | Array ordered by `createdAt` desc |
+
+**Env:** `DATABASE_URL` (required), `REGISTRATIONS_RATE_LIMIT_IP_PER_MIN` (default 10).
+
+**Optional dev seed:** `cd services/api && uv run python -m seeds.registrations` (manual only).
+
+**Tests:**
+
+```bash
+cd services/api && uv run pytest tests/test_registrations_post.py tests/test_registrations_get.py tests/test_registrations_validators.py -q
+```
+
+Demo + manual QA: [docs/qa-checklist-brasa-points-registration.md](../../docs/qa-checklist-brasa-points-registration.md) · Spec: [context-31](../../memory-bank/historical-reference/context-31-brasa-points-registration.md)
+
+**Validation parity:** shared fixture [`data/eval/brasa-points-validation-cases.json`](../../data/eval/brasa-points-validation-cases.json) — see also [src/README.md](../../src/README.md).
+
+### Website telemetry report (Context 30)
+
+| Route | Auth | Notes |
+| ----- | ---- | ----- |
+| `POST /telemetry/events` | Public (schema-validated) | Same ingest as backoffice; website sends `service: "website"` |
+| `GET /telemetry/report/website` | Optional JWT (`TELEMETRY_WEBSITE_REPORT_REQUIRE_AUTH`) | Funnel KPIs for chat, pickup, CTAs, registration telemetry |
+
+**Tests:** `uv run pytest tests/test_telemetry_website_events.py tests/test_telemetry_website_report.py -q`  
+Docs: [docs/telemetry/README.md](../../docs/telemetry/README.md)
+
+### Customer chat (Context 29)
+
+| Route | Auth | Notes |
+| ----- | ---- | ----- |
+| `POST /customer/chat/query` | Public (rate-limited) | `{ question, language, session_id? }` → `{ answer }`; uses customer KB collection |
+
+**Tests:** `uv run pytest tests/pipelines/test_customer_eval_json.py tests/pipelines/test_customer_chat_api.py -q`
+
 ### Agent memory module (`agent/memory/`)
 
 Postgres-backed episodic store with audit log. Graph nodes: `resolve_memory_proposal`, `read_memory`, `memory_ack` / `memory_reject`. Design: [docs/agent/memory-design.md](../../docs/agent/memory-design.md).
@@ -184,7 +231,7 @@ Postgres-backed episodic store with audit log. Graph nodes: `resolve_memory_prop
 | `correction_intent.py`, `location_hint.py` | Correction detection and location scoping |
 | `models.py` | SQLModel tables (`agent_memory_entries`, `agent_memory_audit_log`) |
 
-**Tests:** `uv run pytest tests/pipelines/test_agent_memory*.py tests/test_agent_api.py -q`
+**Tests:** `uv run pytest tests/pipelines/test_agent_memory*.py tests/test_agent_api.py tests/test_agent_chat_ws.py -q`
 
 | Tasks | `/tasks` | `GET /tasks/{task_id}` — Celery status (`pending` / `started` / `success` / `failure`) |
 | Health | `/api/health` | Liveness |

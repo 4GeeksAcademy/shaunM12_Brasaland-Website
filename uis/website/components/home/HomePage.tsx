@@ -49,7 +49,7 @@ export function HomePage(): React.JSX.Element {
 
       <main id="main-content" className="site-container pb-16 pt-4 sm:pb-20 sm:pt-8" role="main">
         <TelemetrySection sectionId="home" language={language}>
-          <HeroSection content={content} />
+          <HeroSection content={content} language={language} />
         </TelemetrySection>
         <TelemetrySection sectionId="story" language={language}>
           <StorySection content={content} />

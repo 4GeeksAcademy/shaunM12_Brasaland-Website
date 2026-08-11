@@ -97,7 +97,7 @@ def test_build_website_public_report_aggregates_summary_and_funnel():
                 "tags": {
                     "page_path": "/",
                     "language": "en",
-                    "cta_target": "/application.html",
+                    "cta_target": "/register",
                     "section_id": "brasa-points",
                 },
             },

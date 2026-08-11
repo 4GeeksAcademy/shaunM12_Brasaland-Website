@@ -72,7 +72,7 @@ Extend the existing telemetry pipeline so the **public website** (`uis/website`)
 | `pickup_checkout_started` | Fire on checkout **page mount** when cart non-empty; `useRef` guard for Strict Mode |
 | `pickup_order_placed` | After `writeLastPickupOrder()`; **`is_demo: true` always** until real pickup backend |
 | `language_switched` | **`LanguageSwitcher.tsx` only**; user click when language actually changes; not on initial hydration |
-| `brasa_points_cta_clicked` | `cta_target: "/application.html"`, `section_id: "brasa-points"` |
+| `brasa_points_cta_clicked` | `cta_target: "/application.html"`, `section_id: "brasa-points"` — *superseded by [context-31](./context-31-brasa-points-registration.md) D9/D25: default `cta_target` → `/register` after P31-4/P31-5; do not revert without updating context-31* |
 | Product identifier | `product_key` via `stableMenuItemId()` (e.g. `s0:i1`) — not localized product name |
 | Pickup conversion (dashboard) | `pickup_order_placed ÷ pickup_checkout_started` (0 if checkout started = 0) |
 | Report default period | Last 7 days when `start_date` / `end_date` omitted |

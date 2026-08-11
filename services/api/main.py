@@ -35,6 +35,8 @@ from customer_chat.guardrails_routes import router as customer_guardrails_router
 from rfp.routes import router as rfp_router
 from rfp.models import ensure_rfp_schema
 from agent.chat_models import ensure_agent_chat_schema
+from registrations.routes import router as registrations_router
+from registrations.models import ensure_registrations_schema
 from sqlmodel import SQLModel
 from sqlmodel import Session
 
@@ -46,6 +48,7 @@ import telemetry.models  # noqa: F401 — register telemetry ORM tables
 import reporting.models  # noqa: F401 — register reporting ORM tables
 import job_runner.models  # noqa: F401 — register job_runs ORM table
 import task_dead_letters.models  # noqa: F401 — register task_dead_letters ORM table
+import registrations.models  # noqa: F401 — register Brasa Points registration ORM table
 
 
 @asynccontextmanager
@@ -59,6 +62,7 @@ async def lifespan(_: FastAPI):
             ensure_task_dead_letters_schema(session)
             ensure_rfp_schema(session)
             ensure_agent_chat_schema(session)
+            ensure_registrations_schema(session)
         SQLModel.metadata.create_all(get_engine())
         with Session(get_engine()) as session:
             ensure_telemetry_schema(session)
@@ -68,6 +72,7 @@ async def lifespan(_: FastAPI):
             ensure_task_dead_letters_schema(session)
             ensure_rfp_schema(session)
             ensure_agent_chat_schema(session)
+            ensure_registrations_schema(session)
         seed_inventory_if_empty()
     yield
 
@@ -109,6 +114,8 @@ app.include_router(
     dependencies=[Depends(require_admin)],
 )
 app.include_router(rfp_router, prefix="/rfp", dependencies=_protected)
+# POST is public; GET uses route-level JWT (context-31 D20).
+app.include_router(registrations_router, prefix="/registrations")
 
 
 @app.get("/api/health")

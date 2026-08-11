@@ -5,7 +5,19 @@ import {
 
 export type Country = "Colombia" | "United States";
 
-export type City = "Medellín" | "Bogotá" | "Cali" | "Miami" | "Orlando";
+export type City =
+  | "Barranquilla"
+  | "Bogotá"
+  | "Cali"
+  | "Envigado"
+  | "Medellín"
+  | "Fort Lauderdale"
+  | "Jacksonville"
+  | "Miami"
+  | "Miami Beach"
+  | "Orlando"
+  | "Tampa"
+  | "West Palm Beach";
 
 export type DietaryPreference =
   | "No restrictions"
@@ -35,7 +47,7 @@ export interface BrasaPointsRegistration {
   city: City;
   favoriteBrasalandLocation?: string;
   dietaryPreferences: DietaryPreference[];
-  howDidYouFindUs: DiscoveryChannel;
+  howDidYouFindUs?: DiscoveryChannel | "";
   dateOfBirth: string;
   acceptsProgramTerms: boolean;
   wantsEmailOffers: boolean;

@@ -1249,6 +1249,142 @@ button {
   font: inherit;
 }
 
+.register-page-main {
+  max-width: 42rem;
+}
+
+.register-field-error {
+  color: #c0392b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.register-banner-error {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in srgb, #c0392b 35%, var(--border));
+  background: color-mix(in srgb, #c0392b 8%, var(--surface));
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.register-field-help {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.register-phone-input {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface-soft);
+}
+
+.register-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 0.9rem;
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--brand-blue) 8%, var(--surface-soft));
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.register-phone-input input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.register-phone-input input:focus {
+  box-shadow: none;
+}
+
+.register-phone-input:focus-within {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgb(23 78 166 / 0.12);
+}
+
+.register-birth-date {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.register-birth-date-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.register-birth-date-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.register-birth-date-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.register-optional-tag {
+  margin-left: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.register-inline-link {
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.register-fieldset {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.register-fieldset legend {
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.register-checkbox-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.register-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.register-checkbox-label input {
+  margin-top: 0.2rem;
+}
+
 .pickup-confirm-badge {
   display: inline-flex;
   margin-bottom: 0.5rem;

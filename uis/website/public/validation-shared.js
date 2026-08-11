@@ -16,6 +16,7 @@ export const ALLOWED_DISCOVERY_CHANNELS_DATA = [
   "Other",
 ];
 
+/** Cities with at least one Brasaland restaurant (matches restaurant-locations.ts / packages/shared). */
 export const COUNTRY_TO_CITIES_DATA = {
   Colombia: ["Barranquilla", "Bogotá", "Cali", "Envigado", "Medellín"],
   "United States": [
@@ -29,6 +30,7 @@ export const COUNTRY_TO_CITIES_DATA = {
   ],
 };
 
+/** Canonical restaurant names per country + city (ids 1–14). */
 export const LOCATIONS_BY_COUNTRY_AND_CITY_DATA = {
   Colombia: {
     Barranquilla: ["Brasaland Barranquilla Norte"],
@@ -36,20 +38,8 @@ export const LOCATIONS_BY_COUNTRY_AND_CITY_DATA = {
     Cali: ["Brasaland Cali Granada"],
     Envigado: ["Brasaland Medellín Envigado"],
     "Medellín": ["Brasaland Medellín Centro", "Brasaland Medellín Laureles"],
-    "Fort Lauderdale": [],
-    Jacksonville: [],
-    Miami: [],
-    "Miami Beach": [],
-    Orlando: [],
-    Tampa: [],
-    "West Palm Beach": [],
   },
   "United States": {
-    Barranquilla: [],
-    "Bogotá": [],
-    Cali: [],
-    Envigado: [],
-    "Medellín": [],
     "Fort Lauderdale": ["Brasaland Fort Lauderdale"],
     Jacksonville: ["Brasaland Jacksonville"],
     Miami: ["Brasaland Miami Brickell"],

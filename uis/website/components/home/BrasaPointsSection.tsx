@@ -3,6 +3,8 @@
 import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
 import { currentPagePath, track } from "@/lib/telemetry";
 
+const REGISTER_CTA_TARGET = "/register";
+
 interface BrasaPointsSectionProps {
   content: TranslationDictionary;
   language: SupportedLanguage;
@@ -16,7 +18,7 @@ export function BrasaPointsSection({
     track("brasa_points_cta_clicked", {
       page_path: currentPagePath(),
       language,
-      cta_target: "/application.html",
+      cta_target: REGISTER_CTA_TARGET,
       section_id: "brasa-points",
     });
   }
@@ -37,7 +39,7 @@ export function BrasaPointsSection({
             {content.pointsSubtitle}
           </p>
           <a
-            href="/application.html"
+            href={REGISTER_CTA_TARGET}
             className="button-primary mt-7"
             onClick={handleCtaClick}
           >

@@ -48,6 +48,7 @@ Ordered index of historical reference context documents.
 - `context-28-milestone-10-real-time-systems-websocket-chat-streaming-p2.md` — **Milestone 10 Part 2:** Support Agent WebSocket chat streaming — `WS /agent/chat/ws`, pub/sub, abort, reconnect, `/support` UI (locked 2026-08-07; read Part 1 companion for SSE only)
 - `context-29-website-chatbot.md` — **Public website chatbot:** guest KB (EN+ES), customer guardrail harness fork, thin LangGraph, `POST /customer/chat/query`, rate limits, 144 eval rows + CI runner; decisions D1–D21 locked 2026-08-08 (supersedes context-21 non-goal for public chat only)
 - `context-30-website-telemetry.md` — **Public website telemetry (complete):** `website_public` domain (10 guest events), website client + contract evals + vitest, `GET /telemetry/report/website`, backoffice `/website-analytics` with Recharts; P30-0…P30-4 done; decisions D1–D16 locked 2026-08-10
+- `context-31-brasa-points-registration.md` — **Brasa Points registration integration (implemented P31-0…P31-6):** Postgres `brasa_points_registrations`, public `POST /registrations` + JWT `GET /registrations`, Next.js `/register`, live `/registration-analytics`, registration funnel telemetry; decisions D1–D31 locked 2026-08-11
 - Seed PDFs (when added): `assets/milestone-9/CONTEXT-brasaland-request-{1,2,3}.pdf` under `memory-bank/historical-reference/`
 
 ## Numbering Notes
@@ -70,4 +71,5 @@ Ordered index of historical reference context documents.
 - `context-28` is reserved for Milestone 10 real-time systems: Part 1 SSE RFP notifications (`-sse-p1`); Part 2 WebSocket support chat streaming (`-websocket-chat-streaming-p2`) — separate branches/PRs.
 - `context-29` is reserved for the public website guest chatbot (customer KB, harness fork, public API, widget, eval harness — not Support Agent or `/knowledge`).
 - `context-30` is reserved for public website telemetry (guest events, website client capture, contract evals + vitest, `/website-analytics` dashboard + `/telemetry/report/website` — extends Milestone 6; P30-0…P30-4 complete; do not modify customer chat or Support Agent).
+- `context-31` is reserved for Brasa Points registration persistence (guest `POST /registrations` + JWT `GET /registrations`, Next.js `/register`, live `/registration-analytics`, registration funnel telemetry — separate from `/auth/register` staff signup and from context-30 `/website-analytics`).
 - `context-9` currently has three related companion files by design.
