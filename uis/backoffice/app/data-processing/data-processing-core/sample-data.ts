@@ -553,7 +553,7 @@ export const SAMPLE_SALES: SaleTransaction[] = buildTwoWeekSampleSales();
 export const SAMPLE_WASTE: WasteRecord[] = buildTwoWeekSampleWaste();
 
 export function latestSampleSaleDateIso(): string {
-  let latest = SAMPLE_DATA_PERIOD.start;
+  let latest: string = SAMPLE_DATA_PERIOD.start;
   for (const sale of SAMPLE_SALES) {
     const day = sale.timestamp.toISOString().slice(0, 10);
     if (day > latest) {
