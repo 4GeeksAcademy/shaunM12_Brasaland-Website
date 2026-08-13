@@ -27,9 +27,9 @@ export default function InboundOrderPage(): React.JSX.Element {
 
   return (
     <InventoryPageShell
-      eyebrow="Brasaland Inventory"
-      title="Register inbound delivery"
-      description="Log a supplier delivery to increase stock. Select the product by name — never enter a raw ingredient ID."
+      eyebrow="Inventory"
+      title="Inbound Delivery"
+      description="Log a supplier delivery to increase stock at a restaurant. Pick the product from the catalogue — no raw ingredient IDs."
     >
       {error ? (
         <ErrorState message={error} onRetry={loadProducts} showHomeLink={false} />

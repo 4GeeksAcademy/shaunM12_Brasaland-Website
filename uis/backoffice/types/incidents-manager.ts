@@ -13,21 +13,20 @@ export type IncidentManagerCategory =
   | "other";
 
 export type IncidentManagerBranch =
-  | "central"
   | "medellin_centro"
   | "medellin_laureles"
   | "medellin_envigado"
-  | "medellin_bello"
-  | "medellin_itagui"
   | "bogota_chapinero"
   | "bogota_usaquen"
   | "cali_granada"
   | "barranquilla_norte"
-  | "miami_doral"
-  | "miami_hialeah"
-  | "miami_kendall"
-  | "orlando_international"
-  | "fort_lauderdale";
+  | "miami_beach"
+  | "miami_brickell"
+  | "fort_lauderdale"
+  | "orlando_idrive"
+  | "tampa_bay"
+  | "west_palm_beach"
+  | "jacksonville";
 
 export interface IncidentManagerRecord {
   id: number;

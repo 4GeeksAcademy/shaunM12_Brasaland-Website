@@ -1257,10 +1257,13 @@ export default function RfpDetailPage(): React.JSX.Element {
             href="/rfp"
             className="text-sm font-semibold text-[color:var(--bo-accent)] transition hover:text-[color:var(--bo-accent-muted)]"
           >
-            ← Back to RFP tickets
+            ← Back to proposal intake
           </Link>
-          <p className="mt-4 bo-eyebrow">RFP workflow</p>
-          <h1 className="mt-1 bo-title">Ticket detail</h1>
+          <p className="mt-4 bo-eyebrow">RFP</p>
+          <h1 className="mt-1 bo-title">Ticket workspace</h1>
+          <p className="mt-2 max-w-3xl text-sm bo-muted">
+            Follow analysis, department drafts, approvals, and the final proposal packet for this RFP.
+          </p>
           {ticket ? (
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <span

@@ -292,19 +292,47 @@ export default function RfpPage(): React.JSX.Element {
     <main className="bo-page">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="bo-header">
-          <p className="bo-eyebrow">Brasaland RFP</p>
-          <h1 className="mt-2 bo-title">Agentic RFP intake</h1>
+          <p className="bo-eyebrow">RFP</p>
+          <h1 className="mt-2 bo-title">Proposal Intake</h1>
           <p className="mt-2 max-w-3xl text-sm bo-muted">
-            Upload an incoming RFP PDF. The intake graph converts it to Markdown,
-            classifies the request, routes departments, and extracts key aspects —
-            poll the ticket detail page until analysis completes.
+            Drop in an RFP PDF to open a ticket. The agentic workflow converts it to
+            Markdown, classifies the request, routes departments, drafts sections, and
+            runs approvals — open a ticket to follow progress live.
+          </p>
+          <p className="mt-3 text-sm text-[color:var(--bo-fg-secondary)]">
+            New tickets can appear here over a live SSE feed while you stay on this page.
           </p>
         </header>
 
+        <section className="grid gap-3 sm:grid-cols-4">
+          {[
+            { step: "1", title: "Upload", detail: "PDF RFP (max 10 MB)" },
+            { step: "2", title: "Analyze", detail: "Classify & route teams" },
+            { step: "3", title: "Draft", detail: "Department sections" },
+            { step: "4", title: "Approve", detail: "Dept / CEO as needed" },
+          ].map((item) => (
+            <article
+              key={item.step}
+              className="rounded-xl border border-[color:var(--bo-card-border)] bg-[color:var(--bo-card)] px-4 py-3"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--bo-accent-muted)]">
+                Step {item.step}
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[color:var(--bo-heading)]">
+                {item.title}
+              </p>
+              <p className="mt-1 text-xs bo-muted">{item.detail}</p>
+            </article>
+          ))}
+        </section>
+
         <section className="bo-card">
           <h2 className="text-sm font-semibold uppercase tracking-[0.12em] bo-muted">
-            Upload PDF
+            Start intake
           </h2>
+          <p className="mt-1 text-sm bo-muted">
+            Upload creates a ticket and sends you to the detail page while analysis runs.
+          </p>
           <div
             className={`mt-4 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition ${
               dragActive
@@ -335,7 +363,7 @@ export default function RfpPage(): React.JSX.Element {
             <p className="text-sm font-semibold text-[color:var(--bo-heading)]">
               Drag and drop an RFP PDF here
             </p>
-            <p className="mt-2 text-xs bo-muted">PDF only, up to 10 MB</p>
+            <p className="mt-2 text-xs bo-muted">PDF only · up to 10 MB · opens ticket detail after upload</p>
             <button
               type="button"
               disabled={uploading}
@@ -362,9 +390,14 @@ export default function RfpPage(): React.JSX.Element {
 
         <section className="bo-card-lg space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] bo-muted">
-              Tickets
-            </h2>
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] bo-muted">
+                Ticket queue
+              </h2>
+              <p className="mt-1 text-xs bo-muted">
+                Track status, routed departments, and CEO approval. Open a row for drafts and decisions.
+              </p>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               {sseConnectionState === "live" ? (
                 <span
@@ -375,7 +408,7 @@ export default function RfpPage(): React.JSX.Element {
                     className="h-1.5 w-1.5 rounded-full bg-[color:var(--bo-accent)]"
                     aria-hidden
                   />
-                  Live
+                  Live updates
                 </span>
               ) : sseConnectionState === "reconnecting" ||
                 sseConnectionState === "connecting" ? (
@@ -458,7 +491,9 @@ export default function RfpPage(): React.JSX.Element {
           ) : null}
 
           {!listLoading && !listError && tickets?.length === 0 ? (
-            <p className="text-sm bo-muted">No RFP tickets yet. Upload a PDF to begin.</p>
+            <p className="text-sm bo-muted">
+              No RFP tickets yet. Upload a PDF above to start intake.
+            </p>
           ) : null}
 
           {!listLoading && !listError && tickets && tickets.length > 0 ? (

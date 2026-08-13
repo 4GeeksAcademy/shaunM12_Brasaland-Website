@@ -2,15 +2,16 @@
 
 FastAPI service for Brasaland backoffice: auth, suppliers, inventory, centralized incidents, telemetry, reporting, knowledge (RAG), support agent (LangGraph), and async tasks.
 
-> Parent overview: [../../README.md](../../README.md) · Backoffice proxy map: [../../memory-bank/historical-reference/context-22-route-conventions.md](../../memory-bank/historical-reference/context-22-route-conventions.md)
+> Parent overview: [../../README.md](../../README.md) · Backoffice proxy map: [../../memory-bank/historical-reference/context-22-route-conventions.md](../../memory-bank/historical-reference/context-22-route-conventions.md) · Portfolio polish / demo seed: [../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)
 
 ## Package layout
 
 | Path | Role |
 | ---- | ---- |
 | `auth/`, `users/`, `mailer/` | JWT auth, users, transactional email |
-| `suppliers/` | Supplier directory (TinyDB) |
-| `inventory/` | Ingredient catalogue and stock orders (Postgres) |
+| `suppliers/` | Supplier directory (TinyDB; categories include seafood / alcohol) |
+| `inventory/` | Ingredient catalogue and stock orders (Postgres; batched stock on product list) |
+| `seeds/` | Demo/bootstrap loaders (suppliers, inventory, incidents, telemetry, registrations, unified `demo.py`) |
 | `incidents/`, `incident_analyzer/` | Centralized incidents + CSV analyzer |
 | `telemetry/` | Event capture, storage, on-demand report |
 | `reporting/` | Weekly KPI APIs + pipeline trigger (enqueues Celery; see DEV-55) |
@@ -20,7 +21,6 @@ FastAPI service for Brasaland backoffice: auth, suppliers, inventory, centralize
 | `job_runner/` | Nightly job status (`reporting.job_runs`) — used by `scripts/nightly_export.py` |
 | `registrations/` | Brasa Points guest POST + JWT GET (`POST /registrations`, `GET /registrations`) |
 | `customer_chat/` | Public website chatbot (`POST /customer/chat/query`; guardrails test routes) |
-| `seeds/` | Demo/bootstrap loaders (suppliers, inventory, incidents, telemetry, registrations) |
 | `config.py`, `database.py` | Env / TinyDB + Postgres helpers |
 
 Uses **[uv](https://docs.astral.sh/uv/)**. Venv: `services/api/.venv` (never commit).
@@ -116,6 +116,8 @@ npm run api:seed              # suppliers
 npm run api:inventory-seed
 npm run api:incidents-seed
 npm run api:telemetry-seed
+npm run demo:seed             # safe fill: inventory/telemetry only if empty + registrations
+npm run demo:seed:wipe        # DESTRUCTIVE: truncate inventory + telemetry, then reseed
 ```
 
 Nightly CSV export + pipeline trigger is **outside** this process and **outside** Celery — see [scripts/README.md](../../scripts/README.md) (`npm run api:nightly-export`).
@@ -188,7 +190,7 @@ Guest loyalty signup persisted to Postgres; backoffice reads live data.
 
 **Env:** `DATABASE_URL` (required), `REGISTRATIONS_RATE_LIMIT_IP_PER_MIN` (default 10).
 
-**Optional dev seed:** `cd services/api && uv run python -m seeds.registrations` (manual only).
+**Optional demo seed:** `npm run demo:seed` (safe — skips existing inventory/telemetry). Wipe only with `npm run demo:seed:wipe` when you explicitly want a reset. Or `cd services/api && uv run python -m seeds.registrations` for registrations only.
 
 **Tests:**
 

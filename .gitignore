@@ -2,10 +2,21 @@
 node_modules/
 .env
 **/.env
+.env.*
+**/.env.*
 .env.local
 **/.env.local
 !.env.example
 !**/.env.example
+
+# Local credential / key material (never commit)
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_rsa.pub
+**/credentials.json
+**/service-account*.json
 
 # Python virtual environment and caches
 .venv/

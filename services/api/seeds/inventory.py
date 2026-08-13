@@ -225,18 +225,43 @@ def reset_and_seed_inventory() -> tuple[int, int]:
         return _seed_inventory_session(session)
 
 
-def main() -> int:
-    """CLI: full inventory reset + reseed (requires ``DATABASE_URL``)."""
+def main(argv: list[str] | None = None) -> int:
+    """CLI: seed inventory. Safe by default; ``--wipe`` resets tables first."""
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Seed inventory catalogue. Safe by default; --wipe truncates first.",
+    )
+    parser.add_argument(
+        "--wipe",
+        action="store_true",
+        help="DESTRUCTIVE: truncate inventory tables, then reseed",
+    )
+    args = parser.parse_args(argv)
+
     try:
-        ingredients, orders = reset_and_seed_inventory()
+        if args.wipe:
+            ingredients, orders = reset_and_seed_inventory()
+            print(
+                f"Inventory reset complete: {ingredients} ingredient(s), "
+                f"{orders} order row(s) seeded."
+            )
+        else:
+            ingredients, orders = seed_inventory_if_empty()
+            if ingredients == 0 and orders == 0:
+                print(
+                    "Inventory already present — skipped. "
+                    "Re-run with --wipe to truncate and reseed."
+                )
+            else:
+                print(
+                    f"Inventory seeded into empty catalogue: {ingredients} "
+                    f"ingredient(s), {orders} order row(s)."
+                )
     except RuntimeError as exc:
         print(f"Inventory seed failed: {exc}", file=sys.stderr)
         return 1
 
-    print(
-        f"Inventory reset complete: {ingredients} ingredient(s), "
-        f"{orders} order row(s) seeded."
-    )
     return 0
 
 

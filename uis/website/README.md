@@ -2,7 +2,7 @@
 
 Public corporate website (Next.js + TypeScript): home, Brasa Points registration, mock pickup, menu, guest chatbot, and analytics telemetry.
 
-> Parent overview: [../../README.md](../../README.md) · Spanish: [README.es.md](./README.es.md) · Shared validation: [../../src/README.md](../../src/README.md)
+> Parent overview: [../../README.md](../../README.md) · Spanish: [README.es.md](./README.es.md) · Shared validation: [../../src/README.md](../../src/README.md) · Portfolio polish (cross-app shell): [../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)
 
 ## Routes
 
@@ -14,7 +14,26 @@ Public corporate website (Next.js + TypeScript): home, Brasa Points registration
 | `/pickup`, `/pickup/checkout`, `/pickup/confirmation` | Mock pickup checkout flow (`sessionStorage`) |
 | `/application.html` | Legacy redirect stub → `/register` |
 
-Guest chat widget (`CustomerChatWidget`) appears on home, menu, pickup, and register pages.
+Guest chat widget (`CustomerChatWidget`) appears on home, menu, pickup, and register pages via shared `SiteShell` (mounted once).
+
+## Site shell & language
+
+| Piece | Path | Role |
+| ----- | ---- | ---- |
+| Language | `context/LanguageProvider.tsx`, `lib/language.ts` | Single `brasaland_lang` source (`en` default) |
+| Shell | `components/site/SiteShell.tsx` | Skip link, header variant, chat once |
+| Browse header | `components/home/Header.tsx` (`linkMode`) | Full nav — hash on home, `/#…` + `/menu` off-home |
+| Register header | `components/site/RegisterHeader.tsx` | Minimal brand + back (no marketing nav) |
+| Staff login | Header, mobile nav, footer → `NEXT_PUBLIC_BACKOFFICE_URL` `/login` | Docker default `:3001` |
+
+## Ports
+
+| Mode | Website | Backoffice |
+| ---- | ------- | ---------- |
+| Local `npm run dev` | `:3001` | `:3000` |
+| Docker Compose `ui` | `:3000` | `:3001` |
+
+Cross-app links rewrite Codespaces hosts (`…-3000…` ↔ `…-3001…`) via `lib/backoffice-url.ts`. Docker named volumes sync deps on UI start (`uis/start.sh`) when `package-lock.json` changes.
 
 ## Brasa Points registration (`/register`)
 

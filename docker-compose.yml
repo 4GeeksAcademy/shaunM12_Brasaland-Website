@@ -7,9 +7,15 @@ services:
     env_file:
       - ./.env
     environment:
-      BACKOFFICE_API_PROXY_TARGET: ${BACKOFFICE_API_PROXY_TARGET_DOCKER}
-      INCIDENTS_API_PROXY_TARGET: ${INCIDENTS_API_PROXY_TARGET_DOCKER}
+      # Inside Compose, never use host localhost — that is the UI container itself.
+      # Root .env WEBSITE_API_PROXY_TARGET=http://127.0.0.1:8000 is for non-Docker only.
+      BACKOFFICE_API_PROXY_TARGET: ${BACKOFFICE_API_PROXY_TARGET_DOCKER:-http://backend:8000}
+      WEBSITE_API_PROXY_TARGET: ${WEBSITE_API_PROXY_TARGET_DOCKER:-${BACKOFFICE_API_PROXY_TARGET_DOCKER:-http://backend:8000}}
+      INCIDENTS_API_PROXY_TARGET: ${INCIDENTS_API_PROXY_TARGET_DOCKER:-http://backend:8000}
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL_DOCKER:-http://localhost:3001}
+      # Browser-facing cross-links (Staff login / Public site) — host ports, not container names.
+      NEXT_PUBLIC_BACKOFFICE_URL: ${NEXT_PUBLIC_BACKOFFICE_URL_DOCKER:-http://localhost:3001}
+      NEXT_PUBLIC_WEBSITE_URL: ${NEXT_PUBLIC_WEBSITE_URL_DOCKER:-http://localhost:3000}
     ports:
       - "3000:3000"
       - "3001:3001"

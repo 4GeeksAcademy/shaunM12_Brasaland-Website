@@ -182,7 +182,7 @@ export const registerContent: Record<SupportedLanguage, RegisterContent> = {
   },
 };
 
-export const REGISTER_LANGUAGE_STORAGE_KEY = "brasaland_lang";
+export { REGISTER_LANGUAGE_STORAGE_KEY } from "@/lib/language";
 
 export const COUNTRY_OPTIONS = [
   { value: "Colombia" as const, label: { en: "Colombia", es: "Colombia" } },

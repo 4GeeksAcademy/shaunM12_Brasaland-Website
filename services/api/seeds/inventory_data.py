@@ -272,9 +272,32 @@ def _supplier_for(category: str, location_id: int) -> str:
         return "Empaques Andinos Ltda." if country == "CO" else "PackRight USA"
     if category == "cleaning":
         return "Limpiahogar Profesional" if country == "CO" else "CleanPro Florida"
-    if category == "seafood":
-        return "Frigorífico Antioqueño" if country == "CO" else "Miami Meat Distributors LLC"
-    return "Empaques y Más" if country == "CO" else "PackRight USA"
+    return "Empaques Andinos Ltda." if country == "CO" else "PackRight USA"
+
+
+def _supplier_for_sku(sku: str, category: str, location_id: int) -> str:
+    """Prefer alcohol distributors for draft beer / wine / cocktail batches."""
+    alcohol_skus = {
+        "BRS-BEV-016",
+        "BRS-BEV-017",
+        "BRS-BEV-018",
+        "BRS-BEV-019",
+        "BRS-BEV-020",
+        "BRS-BEV-021",
+        "BRS-BEV-022",
+        "BRS-BEV-023",
+        "BRS-BEV-024",
+        "BRS-BEV-025",
+        "BRS-BEV-026",
+    }
+    if sku in alcohol_skus:
+        country = country_for_location(location_id)
+        return (
+            "Andes Craft Beverage Co."
+            if country == "CO"
+            else "Florida Craft Distributing"
+        )
+    return _supplier_for(category, location_id)
 
 
 def _explicit_location_skus() -> set[tuple[int, str]]:
@@ -328,7 +351,7 @@ def build_per_location_stock_orders() -> list[DemoOrderSpec]:
                     "kind": "inbound",
                     "sku": sku,
                     "quantity": quantity,
-                    "supplier_name": _supplier_for(category, location_id),
+                    "supplier_name": _supplier_for_sku(sku, category, location_id),
                     "location_id": location_id,
                 }
             )

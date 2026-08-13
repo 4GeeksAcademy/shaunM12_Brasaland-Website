@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildInventoryOrderPrefillQuery,
   buildInventoryProductsApiQuery,
+  buildInventoryProductsPageHref,
   buildReportingWeekStartApiQuery,
   inventoryOrderPrefillHref,
+  parseInventoryLocationId,
   readInventoryPrefill,
 } from "@/lib/query-params";
 
@@ -36,6 +38,12 @@ describe("query parameter conventions", () => {
       buildInventoryProductsApiQuery({ locationId: 3, includeInactive: true }),
     ).toBe("?location_id=3&include_inactive=true");
     expect(buildInventoryProductsApiQuery()).toBe("");
+  });
+
+  it("builds inventory products page href and parses locationId", () => {
+    expect(buildInventoryProductsPageHref(3)).toBe("/inventory/products?locationId=3");
+    expect(parseInventoryLocationId("3")).toBe(3);
+    expect(parseInventoryLocationId("bad", 2)).toBe(2);
   });
 
   it("maps reporting weekStart to snake_case week_start API param", () => {

@@ -1,8 +1,10 @@
 export type SupplierCategory =
   | "meat"
+  | "seafood"
   | "vegetables_and_greens"
   | "sauces_and_seasonings"
   | "beverages"
+  | "alcohol"
   | "packaging"
   | "cleaning_products"
   | "dairy"
@@ -34,8 +36,4 @@ export interface SupplierCreateInput {
   status: SupplierStatus;
   contact_email?: string;
   notes?: string;
-}
-
-export interface ApiValidationError {
-  detail?: string | Array<{ msg?: string; loc?: (string | number)[] }>;
 }

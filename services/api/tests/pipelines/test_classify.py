@@ -13,7 +13,7 @@ from agent.classify import classify_question
         ("How many points for Gold tier?", "rag"),
         ("List open incidents", "incident"),
         ("What is incident 42?", "incident"),
-        ("Open incidents at Miami Doral", "incident"),
+        ("Open incidents at Miami Beach", "incident"),
         ("Show internal origin incidents in progress", "incident"),
         ("Current stock for SKU BEEF-001", "inventory"),
         ("Open incidents and our waste disposal policy", "both"),
@@ -26,7 +26,7 @@ from agent.classify import classify_question
         ("Status of #42", "incident"),
         ("How many open incidents are there?", "incident"),
         (
-            "Create incident for broken POS at Miami Doral: terminal frozen during lunch rush",
+            "Create incident for broken POS at Miami Beach: terminal frozen during lunch rush",
             "incident_write",
         ),
         ("Mark incident 42 as resolved", "incident_write"),
@@ -57,16 +57,16 @@ def test_classify_hash_id_with_incident_context():
 
 
 def test_classify_list_filters_without_id():
-    result = classify_question("Open incidents at Miami Doral")
+    result = classify_question("Open incidents at Miami Beach")
     assert result.incident_id is None
     assert result.incident_filters.get("status") == "open"
-    assert result.incident_filters.get("branch") == "miami_doral"
+    assert result.incident_filters.get("branch") == "miami_beach"
 
 
 def test_classify_category_filter():
-    result = classify_question("Open customer complaint incidents at Miami Doral")
+    result = classify_question("Open customer complaint incidents at Miami Beach")
     assert result.incident_filters.get("category") == "customer_complaint"
-    assert result.incident_filters.get("branch") == "miami_doral"
+    assert result.incident_filters.get("branch") == "miami_beach"
 
 
 def test_classify_summary_action():
@@ -77,12 +77,12 @@ def test_classify_summary_action():
 
 def test_classify_write_create_payload():
     result = classify_question(
-        "Create incident for equipment failure at Miami Doral: oven not heating"
+        "Create incident for equipment failure at Miami Beach: oven not heating"
     )
     assert result.intent == "incident_write"
     assert result.write_action == "create"
     assert result.write_payload is not None
-    assert result.write_payload["branch"] == "miami_doral"
+    assert result.write_payload["branch"] == "miami_beach"
     assert result.write_payload["category"] == "equipment_failure"
     assert result.write_payload["title"] == "Equipment failure"
     assert result.write_payload["description"] == "oven not heating"
@@ -90,7 +90,7 @@ def test_classify_write_create_payload():
 
 def test_classify_write_create_pos_title():
     result = classify_question(
-        "Create incident for broken POS at Miami Doral: terminal frozen during lunch rush"
+        "Create incident for broken POS at Miami Beach: terminal frozen during lunch rush"
     )
     assert result.write_payload is not None
     assert result.write_payload["title"] == "Broken POS"
@@ -112,9 +112,9 @@ def test_classify_trace_fields_present():
 
 
 def test_classify_how_do_you_list_incidents_stays_live():
-    result = classify_question("how do you list open incidents at Miami Doral")
+    result = classify_question("how do you list open incidents at Miami Beach")
     assert result.intent == "incident"
-    assert result.incident_filters.get("branch") == "miami_doral"
+    assert result.incident_filters.get("branch") == "miami_beach"
 
 
 def test_classify_instructive_create_matches_procedure_guard():
@@ -136,15 +136,15 @@ def test_classify_show_me_all_incidents():
 
 
 def test_classify_plural_incidents_noun():
-    result = classify_question("What incidents are open at Miami Doral?")
+    result = classify_question("What incidents are open at Miami Beach?")
     assert result.intent == "incident"
 
 
 def test_classify_list_incidents_defaults_open_status():
-    result = classify_question("List incidents at Miami Doral")
+    result = classify_question("List incidents at Miami Beach")
     assert result.intent == "incident"
     assert result.incident_filters.get("status") == "open"
-    assert result.incident_filters.get("branch") == "miami_doral"
+    assert result.incident_filters.get("branch") == "miami_beach"
 
 
 def test_classify_how_much_beef_routes_inventory():
@@ -200,14 +200,14 @@ def test_branch_name_alone_does_not_route_to_incident():
             "rag",
             "operational_policy",
         ),
-        ("List open incidents at Miami Doral", "incident", "list_incident"),
+        ("List open incidents at Miami Beach", "incident", "list_incident"),
         ("List open incidents at Fort Lauderdale", "incident", "list_incident"),
         (
-            "When do open incidents get resolved at Miami Doral?",
+            "When do open incidents get resolved at Miami Beach?",
             "incident",
             "incidents",
         ),
-        ("Open incidents at Miami Doral", "incident", "incidents"),
+        ("Open incidents at Miami Beach", "incident", "incidents"),
         ("How many points for Gold tier?", "rag", "intent:rag"),
         ("How much beef do we have at Chapinero", "inventory", "inventory"),
         (

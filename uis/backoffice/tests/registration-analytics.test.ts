@@ -44,7 +44,7 @@ describe("registration analytics dashboard", () => {
     ]);
   });
 
-  it("summarizes ages and city registration counts", async () => {
+  it("summarizes ages, favorite locations, and city signup snapshot", async () => {
     const report = await buildRegistrationDashboard({
       country: "",
       referenceDate: "2026-04-23",
@@ -52,7 +52,15 @@ describe("registration analytics dashboard", () => {
 
     expect(report.ageAverage).toBeGreaterThan(0);
     expect(report.ageMinimum).toBeLessThanOrEqual(report.ageMaximum);
-    expect(report.cityRegistrationSummary).toHaveLength(4);
+    expect(report.favoriteLocationSelections.length).toBeGreaterThan(0);
+    expect(report.favoriteLocationSelections.every((row) => row.value > 0)).toBe(true);
+    expect(report.cityRegistrationSummary).toEqual([
+      { label: "Cities with signups", value: expect.any(Number) },
+      { label: "Average signups per city", value: expect.any(Number) },
+      { label: "Quietest city", value: expect.any(Number) },
+      { label: "Busiest city", value: expect.any(Number) },
+    ]);
+    expect(report.cityRegistrationSummary[0]?.value).toBeGreaterThan(0);
   });
 
   it("falls back to defaults for unknown filters and invalid dates", async () => {

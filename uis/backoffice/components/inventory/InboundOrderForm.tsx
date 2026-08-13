@@ -48,7 +48,12 @@ function applyProductDefaults(
   preferredLocationId?: string | null,
 ): typeof EMPTY_FORM {
   const locationId = resolveLocationId(preferredLocationId);
-  const defaultSupplier = pickDefaultSupplier(suppliers, product.category, locationId);
+  const defaultSupplier = pickDefaultSupplier(
+    suppliers,
+    product.category,
+    locationId,
+    product.sku,
+  );
   return {
     ...current,
     ingredient_id: String(product.id),
@@ -86,7 +91,12 @@ export default function InboundOrderForm({
     if (!selectedProduct) {
       return [];
     }
-    return filterSuppliersForInbound(suppliers, selectedProduct.category, locationId);
+    return filterSuppliersForInbound(
+      suppliers,
+      selectedProduct.category,
+      locationId,
+      selectedProduct.sku,
+    );
   }, [locationId, selectedProduct, suppliers]);
 
   const quantityConstraints = getQuantityConstraints(selectedProduct?.unit);

@@ -2,13 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useLanguage } from "@/context/LanguageProvider";
 import { postCustomerChatQuery } from "@/lib/customer-chat";
 import { chatWidgetCopy } from "@/lib/chat-widget-content";
-import type { SupportedLanguage } from "@/lib/home-content";
 import { clientUuid } from "@/lib/request-id";
 import { currentPagePath, track } from "@/lib/telemetry";
-
-const LANGUAGE_STORAGE_KEY = "brasaland_lang";
 
 interface ChatMessage {
   id: string;
@@ -29,14 +27,6 @@ function resolveChatbotErrorKind(error: unknown): string {
     }
   }
   return "unknown";
-}
-
-function readSiteLanguage(): SupportedLanguage {
-  if (typeof window === "undefined") {
-    return "en";
-  }
-  const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  return saved === "es" ? "es" : "en";
 }
 
 function ChatIcon(): React.JSX.Element {
@@ -77,8 +67,8 @@ function StopIcon(): React.JSX.Element {
 }
 
 export function CustomerChatWidget(): React.JSX.Element {
+  const { language } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState<SupportedLanguage>("en");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pending, setPending] = useState(false);
@@ -92,22 +82,9 @@ export function CustomerChatWidget(): React.JSX.Element {
   const copy = useMemo(() => chatWidgetCopy[language], [language]);
 
   useEffect(() => {
-    const syncLanguage = () => setLanguage(readSiteLanguage());
-
-    syncLanguage();
-    window.addEventListener("storage", syncLanguage);
-    window.addEventListener("brasaland-lang-change", syncLanguage);
-    return () => {
-      window.removeEventListener("storage", syncLanguage);
-      window.removeEventListener("brasaland-lang-change", syncLanguage);
-    };
-  }, []);
-
-  useEffect(() => {
     if (!open) {
       return;
     }
-    setLanguage(readSiteLanguage());
     inputRef.current?.focus();
   }, [open]);
 
@@ -358,7 +335,7 @@ export function CustomerChatWidget(): React.JSX.Element {
           setOpen(true);
           track("chatbot_opened", {
             page_path: currentPagePath(),
-            language: readSiteLanguage(),
+            language,
           });
         }}
       >

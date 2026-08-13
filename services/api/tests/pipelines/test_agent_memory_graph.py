@@ -171,7 +171,7 @@ def test_approve_and_continue_same_message(monkeypatch: pytest.MonkeyPatch):
         lambda **_kwargs: {
             "source": "incidents_api",
             "ok": True,
-            "rows": [{"id": 1, "status": "open", "branch": "miami_doral"}],
+            "rows": [{"id": 1, "status": "open", "branch": "miami_beach"}],
             "summary": "1 open incident",
         },
     )
@@ -224,7 +224,7 @@ def test_topic_change_while_pending_prepends_notice_and_continues(
         lambda **_kwargs: {
             "source": "incidents_api",
             "ok": True,
-            "rows": [{"id": 104, "status": "open", "branch": "miami_doral"}],
+            "rows": [{"id": 104, "status": "open", "branch": "miami_beach"}],
             "summary": "1 open incident",
         },
     )

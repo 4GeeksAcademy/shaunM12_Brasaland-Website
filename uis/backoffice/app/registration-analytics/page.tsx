@@ -52,11 +52,15 @@ export default function RegistrationAnalyticsPage(): React.JSX.Element {
     <main className="bo-page">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="bo-header">
-          <p className="bo-eyebrow">Brasa Points Registration Analytics</p>
-          <h1 className="mt-2 bo-title">Registration Aggregated Reports</h1>
+          <p className="bo-eyebrow">Brasa Points</p>
+          <h1 className="mt-2 bo-title">Loyalty Signup Insights</h1>
           <p className="mt-2 max-w-3xl text-sm bo-muted">
-            Brasa Points loyalty signup analytics. Sourced from registration data only, kept separate
-            from operations reporting.
+            See where members join from, how they found Brasaland, and how they opt into email —
+            live from Brasa Points registrations.
+          </p>
+          <p className="mt-3 text-sm text-[color:var(--bo-fg-secondary)]">
+            Live from registration records · filter by country · ages use the reference date below
+            (signups themselves are not date-filtered).
           </p>
         </header>
 
@@ -91,6 +95,9 @@ export default function RegistrationAnalyticsPage(): React.JSX.Element {
                 onChange={(event) => setReferenceDate(event.target.value)}
                 className="mt-1 w-full rounded-xl border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-3 py-2 text-[color:var(--bo-fg)] outline-none transition focus:border-[color:var(--bo-focus-border)] focus:ring-4 focus:ring-[color:var(--bo-focus-ring)]"
               />
+              <span className="mt-1 block text-xs bo-muted">
+                Used for member age calculations.
+              </span>
             </label>
 
             <div className="flex items-end gap-2">
@@ -162,6 +169,10 @@ export default function RegistrationAnalyticsPage(): React.JSX.Element {
               <DataList title="Registrations by country" rows={dashboard.registrationsByCountry} />
               <DataList title="Registrations by city" rows={dashboard.registrationsByCity} />
               <DataList
+                title="Favorite Brasaland locations"
+                rows={dashboard.favoriteLocationSelections}
+              />
+              <DataList
                 title="Discovery channels"
                 rows={dashboard.registrationsByDiscoveryChannel}
               />
@@ -173,10 +184,11 @@ export default function RegistrationAnalyticsPage(): React.JSX.Element {
 
             <section className="rounded-2xl border border-[color:var(--bo-card-border)] bg-[color:var(--bo-panel)] p-5">
               <h2 className="text-lg font-bold text-[color:var(--bo-accent-muted)]">
-                City registration summary
+                City signup snapshot
               </h2>
               <p className="mt-1 text-sm bo-muted">
-                Numeric summary generated with shared utility functions for deterministic reporting.
+                How membership spreads across cities in the current country scope — how many cities
+                show activity, typical volume, and the quietest vs busiest markets.
               </p>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {dashboard.cityRegistrationSummary.map((item) => (

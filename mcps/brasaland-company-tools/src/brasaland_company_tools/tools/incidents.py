@@ -27,7 +27,7 @@ class IncidentFilters(BaseModel):
     )
     branch: str | None = Field(
         default=None,
-        description="Filter by canonical branch slug, e.g. miami_doral.",
+        description="Filter by canonical branch slug, e.g. miami_beach.",
     )
     category: str | None = Field(
         default=None,
@@ -40,7 +40,7 @@ class IncidentCreatePayload(BaseModel):
     description: str = Field(min_length=1, description="Detailed incident description.")
     category: str = Field(description="Incident category slug.")
     origin: str = Field(description="Origin: customer, branch, or internal.")
-    branch: str = Field(description="Canonical branch slug, e.g. miami_doral.")
+    branch: str = Field(description="Canonical branch slug, e.g. miami_beach.")
     status: str | None = Field(
         default=None,
         description="Initial status; defaults to open when omitted.",

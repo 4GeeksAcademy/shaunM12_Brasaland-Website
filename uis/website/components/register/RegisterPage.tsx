@@ -1,52 +1,31 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { CustomerChatWidget } from "@/components/chat/CustomerChatWidget";
-import { MenuPageHeader } from "@/components/menu/MenuPageHeader";
 import { RegisterForm } from "@/components/register/RegisterForm";
-import { translations, type SupportedLanguage } from "@/lib/home-content";
-import { REGISTER_LANGUAGE_STORAGE_KEY } from "@/lib/register-content";
+import { SiteShell } from "@/components/site/SiteShell";
+import { useLanguage } from "@/context/LanguageProvider";
+import { readStoredLanguage } from "@/lib/language";
 import { trackRegistrationStarted } from "@/lib/register-telemetry";
 
 export function RegisterPage(): React.JSX.Element {
-  const [language, setLanguage] = useState<SupportedLanguage>("en");
+  const { language } = useLanguage();
   const startedRef = useRef(false);
 
   useEffect(() => {
-    const savedLanguage = window.localStorage.getItem(REGISTER_LANGUAGE_STORAGE_KEY);
-    const resolved: SupportedLanguage =
-      savedLanguage === "en" || savedLanguage === "es" ? savedLanguage : "en";
-
-    if (savedLanguage === "en" || savedLanguage === "es") {
-      setLanguage(savedLanguage);
+    if (startedRef.current) {
+      return;
     }
-
-    if (!startedRef.current) {
-      startedRef.current = true;
-      trackRegistrationStarted(resolved);
-    }
+    startedRef.current = true;
+    // Prefer stored language so telemetry matches guest preference before React state hydrates.
+    trackRegistrationStarted(readStoredLanguage());
   }, []);
 
-  useEffect(() => {
-    document.documentElement.lang = language;
-    window.localStorage.setItem(REGISTER_LANGUAGE_STORAGE_KEY, language);
-    window.dispatchEvent(new Event("brasaland-lang-change"));
-  }, [language]);
-
-  const content = useMemo(() => translations[language], [language]);
-
   return (
-    <div className="site-shell register-page-shell">
-      <MenuPageHeader
-        content={content}
-        language={language}
-        onLanguageChange={setLanguage}
-      />
-      <main className="site-container register-page-main pb-16 pt-6 sm:pt-8">
+    <SiteShell variant="register" className="register-page-shell">
+      <main id="main-content" className="site-container register-page-main pb-16 pt-6 sm:pt-8">
         <RegisterForm language={language} />
       </main>
-      <CustomerChatWidget />
-    </div>
+    </SiteShell>
   );
 }

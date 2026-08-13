@@ -16,7 +16,7 @@ def _sample_incident(incident_id: int = 1) -> dict:
         "description": "Main oven not heating",
         "status": "open",
         "origin": "branch",
-        "branch": "miami_doral",
+        "branch": "miami_beach",
         "category": "equipment_failure",
         "created_at": "2026-01-01T00:00:00",
         "updated_at": "2026-01-01T00:00:00",
@@ -56,7 +56,7 @@ def test_lookup_incident_list_with_filters(monkeypatch: pytest.MonkeyPatch):
 
     envelope = mcp_mod.lookup_incidents_via_mcp(
         incident_id=None,
-        filters={"status": "open", "branch": "miami_doral"},
+        filters={"status": "open", "branch": "miami_beach"},
         auth_header=None,
     )
 
@@ -137,7 +137,7 @@ def test_parse_tool_result_langchain_content_blocks():
     payload = {
         "ok": True,
         "action": "list",
-        "data": [{"id": 55, "title": "Slow order", "status": "open", "origin": "customer", "branch": "miami_doral", "category": "customer_complaint", "description": "x"}],
+        "data": [{"id": 55, "title": "Slow order", "status": "open", "origin": "customer", "branch": "miami_beach", "category": "customer_complaint", "description": "x"}],
     }
     raw = [{"type": "text", "text": json.dumps(payload)}]
     parsed = mcp_mod._parse_tool_result(raw)
@@ -157,7 +157,7 @@ def test_lookup_incident_summary(monkeypatch: pytest.MonkeyPatch):
         "by_status": {"open": 3, "resolved": 10},
         "by_category": {"customer_complaint": 2},
         "by_origin": {"customer": 3},
-        "by_branch": {"miami_doral": 3},
+        "by_branch": {"miami_beach": 3},
     }
     _patch_mcp_call(
         monkeypatch,
@@ -191,7 +191,7 @@ def test_mutate_incident_create_success(monkeypatch: pytest.MonkeyPatch):
             "description": "Main oven not heating",
             "category": "equipment_failure",
             "origin": "branch",
-            "branch": "miami_doral",
+            "branch": "miami_beach",
         },
     )
 

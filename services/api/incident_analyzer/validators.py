@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import re
+import sys
+from pathlib import Path
 from typing import Any, cast
 
 import pandas as pd
 
 from .constants import (
-    APPROVED_LOCATION_IDS,
     CATEGORY_ALIASES,
     COLUMN_ALIASES,
     REQUIRED_FIELDS,
@@ -17,6 +18,23 @@ from .constants import (
     VALID_STATUSES,
 )
 from .schemas import IncidentCategory, IncidentStatus, NormalizedIncidentRecord
+
+
+def _ensure_repo_root_on_path() -> None:
+    current = Path(__file__).resolve()
+    for candidate in (current.parent, *current.parents):
+        if (candidate / "packages" / "shared" / "incidents_validation.py").exists():
+            if str(candidate) not in sys.path:
+                sys.path.insert(0, str(candidate))
+            return
+    if Path("/app/packages/shared/incidents_validation.py").exists():
+        if "/app" not in sys.path:
+            sys.path.insert(0, "/app")
+
+
+_ensure_repo_root_on_path()
+
+from packages.shared.incidents_validation import normalize_legacy_branch  # noqa: E402
 
 
 def normalize_key(name: str) -> str:
@@ -129,10 +147,11 @@ def validate_record(row: pd.Series) -> tuple[list[str], NormalizedIncidentRecord
         errors.append("missing_location_id")
     else:
         location_str = str(location_id).strip()
-        if location_str not in APPROVED_LOCATION_IDS:
+        branch = normalize_legacy_branch(location_str)
+        if branch is None:
             errors.append("missing_location_id")
         else:
-            normalized["locationId"] = location_str
+            normalized["locationId"] = branch
 
     category = normalize_category(row.get("category"))
     if category is None:

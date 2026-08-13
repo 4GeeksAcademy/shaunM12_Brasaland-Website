@@ -90,7 +90,7 @@ def test_generate_support_answer_sends_hardened_prompts(monkeypatch: pytest.Monk
                         "title": "T",
                         "status": "open",
                         "origin": "branch",
-                        "branch": "miami_doral",
+                        "branch": "miami_beach",
                         "category": "other",
                         "description": "d",
                     }

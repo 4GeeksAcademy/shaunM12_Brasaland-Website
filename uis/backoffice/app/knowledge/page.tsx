@@ -1,23 +1,70 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
   askKnowledgeQuestion,
   reindexKnowledge,
 } from "@/lib/knowledge";
+import {
+  KNOWLEDGE_TOPICS,
+  KnowledgeTopicId,
+  looksLikeLiveOpsQuestion,
+  pushRecentQuestion,
+} from "@/lib/knowledge-ui";
+
+const RECENT_STORAGE_KEY = "brasaland_knowledge_recent_questions";
+
+function chipClass(active: boolean): string {
+  return active
+    ? "rounded-full border border-[color:var(--bo-accent)] bg-[color:var(--bo-tab-active-bg)] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--bo-heading)]"
+    : "rounded-full border border-[color:var(--bo-tab-idle-border)] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] bo-muted hover:border-[color:var(--bo-accent-border)]";
+}
 
 export default function KnowledgePage(): React.JSX.Element {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState("");
+  const [activeTopic, setActiveTopic] = useState<KnowledgeTopicId | "">("");
+  const [recent, setRecent] = useState<string[]>([]);
+  const [copyFeedback, setCopyFeedback] = useState("");
 
   const [reindexOpen, setReindexOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [reindexing, setReindexing] = useState(false);
   const [reindexMessage, setReindexMessage] = useState("");
   const [reindexError, setReindexError] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(RECENT_STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        setRecent(parsed.filter((item) => typeof item === "string").slice(0, 5));
+      }
+    } catch {
+      // Ignore storage failures — recent asks are optional polish.
+    }
+  }, []);
+
+  const showOpsHint = useMemo(
+    () => looksLikeLiveOpsQuestion(question),
+    [question],
+  );
+
+  const persistRecent = (next: string[]): void => {
+    setRecent(next);
+    try {
+      window.sessionStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Optional.
+    }
+  };
 
   const handleAsk = async (event: FormEvent) => {
     event.preventDefault();
@@ -31,6 +78,7 @@ export default function KnowledgePage(): React.JSX.Element {
     setAsking(true);
     setAskError("");
     setAnswer(null);
+    setCopyFeedback("");
     try {
       const result = await askKnowledgeQuestion(trimmed);
       if (!result.answer?.trim()) {
@@ -38,12 +86,37 @@ export default function KnowledgePage(): React.JSX.Element {
         return;
       }
       setAnswer(result.answer);
+      persistRecent(pushRecentQuestion(recent, trimmed));
     } catch (caught) {
       setAskError(caught instanceof Error ? caught.message : String(caught));
       setAnswer(null);
     } finally {
       setAsking(false);
     }
+  };
+
+  const applyTopic = (topicId: KnowledgeTopicId): void => {
+    const topic = KNOWLEDGE_TOPICS.find((item) => item.id === topicId);
+    if (!topic) {
+      return;
+    }
+    setActiveTopic(topicId);
+    setQuestion(topic.example);
+    setAskError("");
+    setCopyFeedback("");
+  };
+
+  const handleCopyAnswer = async (): Promise<void> => {
+    if (!answer) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(answer);
+      setCopyFeedback("Copied");
+    } catch {
+      setCopyFeedback("Copy failed");
+    }
+    window.setTimeout(() => setCopyFeedback(""), 2000);
   };
 
   const openReindex = () => {
@@ -72,7 +145,7 @@ export default function KnowledgePage(): React.JSX.Element {
     try {
       const result = await reindexKnowledge();
       setReindexMessage(
-        `Reindex complete — ${result.chunks_indexed} chunks upserted.`,
+        `Index updated — ${result.chunks_indexed} chunks upserted from company manuals.`,
       );
       setReindexOpen(false);
       setConfirmText("");
@@ -85,27 +158,44 @@ export default function KnowledgePage(): React.JSX.Element {
 
   return (
     <main className="bo-page">
-      <div className="bo-container-narrow space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6">
         <header className="bo-header">
-          <p className="bo-eyebrow">Brasaland Knowledge</p>
-          <h1 className="bo-title">Ask the commercial assistant</h1>
-          <p className="bo-lead max-w-2xl">
-            Answers are generated from official manuals (loyalty, allergens, waste,
-            suppliers) — not raw search hits. Ask like a prospect or location manager.
+          <p className="bo-eyebrow">Knowledge</p>
+          <h1 className="mt-2 bo-title">Company Knowledge Base</h1>
+          <p className="mt-2 max-w-2xl text-sm bo-muted">
+            Ask about loyalty, allergens, waste protocol, and supplier procedures.
+            Answers are drafted from official manuals in the vector store — not live
+            inventory or incident tickets.
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={openReindex} className="bo-btn-secondary">
-              Reindex knowledge base
-            </button>
-          </div>
-          {reindexMessage ? (
-            <p className="mt-3 text-sm text-[color:var(--bo-success)]" role="status">
-              {reindexMessage}
-            </p>
-          ) : null}
+          <p className="mt-3 text-sm text-[color:var(--bo-fg-secondary)]">
+            For live ops questions (stock, incidents), use the{" "}
+            <Link href="/support" className="underline underline-offset-2">
+              Support
+            </Link>
+            .
+          </p>
         </header>
 
-        <section className="bo-header">
+        <section className="bo-section space-y-4 p-4 md:p-5">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] bo-muted">
+              Topics
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Knowledge topics">
+              {KNOWLEDGE_TOPICS.map((topic) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  disabled={asking}
+                  onClick={() => applyTopic(topic.id)}
+                  className={chipClass(activeTopic === topic.id)}
+                >
+                  {topic.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <form onSubmit={handleAsk} className="space-y-4">
             <label className="block space-y-2">
               <span className="text-xs font-semibold uppercase tracking-[0.12em] bo-muted">
@@ -113,40 +203,127 @@ export default function KnowledgePage(): React.JSX.Element {
               </span>
               <textarea
                 value={question}
-                onChange={(event) => setQuestion(event.target.value)}
+                onChange={(event) => {
+                  setQuestion(event.target.value);
+                  setActiveTopic("");
+                  setCopyFeedback("");
+                }}
                 rows={4}
                 placeholder="e.g. How many points do I need for Gold tier?"
                 className="bo-textarea"
                 disabled={asking}
               />
             </label>
-            <button type="submit" disabled={asking} className="bo-btn-primary">
-              {asking ? "Asking…" : "Ask"}
+
+            {showOpsHint ? (
+              <p
+                className="rounded-xl border border-[color:var(--bo-accent-border)] bg-[color:var(--bo-accent-soft)] px-3 py-2 text-sm text-[color:var(--bo-heading)]"
+                role="status"
+              >
+                This looks like a live ops question. For stock or incidents, try{" "}
+                <Link href="/support" className="underline underline-offset-2">
+                  Support
+                </Link>
+                . You can still ask here if it is really about policy manuals.
+              </p>
+            ) : null}
+
+            <button type="submit" disabled={asking || !question.trim()} className="bo-btn-primary disabled:opacity-50">
+              {asking ? "Retrieving manuals…" : "Ask manuals"}
             </button>
           </form>
 
           {asking ? (
-            <p className="mt-4 text-sm bo-muted" role="status">
-              Searching manuals and drafting an answer…
-            </p>
+            <div
+              className="space-y-2 rounded-xl border border-[color:var(--bo-panel-border)] bg-[color:var(--bo-answer-bg)] px-4 py-3"
+              role="status"
+              aria-live="polite"
+            >
+              <p className="text-sm bo-muted">
+                Retrieving from the knowledge base and drafting an answer…
+              </p>
+              <div className="h-3 w-3/4 animate-pulse rounded bg-[color:var(--bo-row-bg)]" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-[color:var(--bo-row-bg)]" />
+            </div>
           ) : null}
 
           {askError ? (
-            <div className="bo-alert-error mt-4" role="alert">
+            <div className="bo-alert-error" role="alert">
               {askError}
             </div>
           ) : null}
 
           {!asking && !askError && answer ? (
-            <div className="mt-6 space-y-2">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.12em] bo-muted">
-                Answer
-              </h2>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.12em] bo-muted">
+                  Answer from manuals
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAnswer()}
+                  className="bo-btn-secondary px-3 py-1 text-xs normal-case tracking-normal"
+                >
+                  {copyFeedback || "Copy answer"}
+                </button>
+              </div>
               <div className="whitespace-pre-wrap rounded-xl border border-[color:var(--bo-panel-border)] bg-[color:var(--bo-answer-bg)] px-4 py-3 text-sm leading-relaxed text-[color:var(--bo-fg)]">
                 {answer}
               </div>
             </div>
           ) : null}
+
+          {recent.length > 0 ? (
+            <div className="space-y-2 border-t border-[color:var(--bo-panel-border)] pt-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] bo-muted">
+                Recent in this session
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {recent.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    disabled={asking}
+                    onClick={() => {
+                      setQuestion(item);
+                      setActiveTopic("");
+                      setAskError("");
+                      setCopyFeedback("");
+                    }}
+                    className="max-w-full truncate rounded-full border border-[color:var(--bo-tab-idle-border)] px-3 py-1.5 text-left text-xs bo-muted transition hover:border-[color:var(--bo-accent-border)] disabled:opacity-50"
+                    title={item}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+
+        <section className="rounded-xl border border-[color:var(--bo-card-border)] bg-[color:var(--bo-card)] px-4 py-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] bo-muted">
+                Maintenance
+              </p>
+              <p className="mt-1 text-sm bo-muted">
+                Reindex only when company manuals change. Day-to-day use is ask → answer.
+              </p>
+              {reindexMessage ? (
+                <p className="mt-2 text-sm text-[color:var(--bo-success)]" role="status">
+                  {reindexMessage}
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={openReindex}
+              className="bo-btn-secondary shrink-0 px-3 py-1.5 text-xs normal-case tracking-normal"
+            >
+              Update index
+            </button>
+          </div>
         </section>
       </div>
 
@@ -159,16 +336,16 @@ export default function KnowledgePage(): React.JSX.Element {
         >
           <div className="bo-auth-card max-w-md space-y-0 p-6">
             <h2 id="reindex-title" className="bo-subtitle">
-              Confirm reindex
+              Update knowledge index
             </h2>
             <p className="mt-2 text-sm bo-muted">
-              This refreshes vectors from{" "}
+              Upserts vectors from{" "}
               <code className="text-[color:var(--bo-accent)]">
                 docs/company-knowledge-base/
-              </code>{" "}
-              via upsert (does not wipe the collection). Type{" "}
+              </code>
+              . Does not wipe the collection. Type{" "}
               <strong className="text-[color:var(--bo-heading)]">REINDEX</strong> to
-              continue.
+              confirm.
             </p>
             <input
               value={confirmText}
@@ -198,7 +375,7 @@ export default function KnowledgePage(): React.JSX.Element {
                 disabled={reindexing || confirmText.trim() !== "REINDEX"}
                 className="bo-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {reindexing ? "Reindexing…" : "Confirm"}
+                {reindexing ? "Updating…" : "Confirm"}
               </button>
             </div>
           </div>

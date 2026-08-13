@@ -49,6 +49,7 @@ Ordered index of historical reference context documents.
 - `context-29-website-chatbot.md` — **Public website chatbot:** guest KB (EN+ES), customer guardrail harness fork, thin LangGraph, `POST /customer/chat/query`, rate limits, 144 eval rows + CI runner; decisions D1–D21 locked 2026-08-08 (supersedes context-21 non-goal for public chat only)
 - `context-30-website-telemetry.md` — **Public website telemetry (complete):** `website_public` domain (10 guest events), website client + contract evals + vitest, `GET /telemetry/report/website`, backoffice `/website-analytics` with Recharts; P30-0…P30-4 done; decisions D1–D16 locked 2026-08-10
 - `context-31-brasa-points-registration.md` — **Brasa Points registration integration (implemented P31-0…P31-6):** Postgres `brasa_points_registrations`, public `POST /registrations` + JWT `GET /registrations`, Next.js `/register`, live `/registration-analytics`, registration funnel telemetry; decisions D1–D31 locked 2026-08-11
+- `context-32-backoffice-portfolio-polish.md` — **Portfolio / showcase polish (documented):** shared ops headers, Operations Analytics, supplier seafood/alcohol + inventory Stock Control UX, Knowledge vs Support positioning, RFP intake chrome, Support Operations Agent showcase path, safe `demo:seed` (no default wipe); does **not** reopen milestone API/trace contracts
 - Seed PDFs (when added): `assets/milestone-9/CONTEXT-brasaland-request-{1,2,3}.pdf` under `memory-bank/historical-reference/`
 
 ## Numbering Notes
@@ -72,4 +73,5 @@ Ordered index of historical reference context documents.
 - `context-29` is reserved for the public website guest chatbot (customer KB, harness fork, public API, widget, eval harness — not Support Agent or `/knowledge`).
 - `context-30` is reserved for public website telemetry (guest events, website client capture, contract evals + vitest, `/website-analytics` dashboard + `/telemetry/report/website` — extends Milestone 6; P30-0…P30-4 complete; do not modify customer chat or Support Agent).
 - `context-31` is reserved for Brasa Points registration persistence (guest `POST /registrations` + JWT `GET /registrations`, Next.js `/register`, live `/registration-analytics`, registration funnel telemetry — separate from `/auth/register` staff signup and from context-30 `/website-analytics`).
+- `context-32` is reserved for backoffice/public showcase portfolio polish (headers, demo seed safety, Operations Analytics, inventory/supplier UX, Knowledge/Support/RFP finish) — not a new course milestone; does not change Support answer-only / server-side-trace rules.
 - `context-9` currently has three related companion files by design.

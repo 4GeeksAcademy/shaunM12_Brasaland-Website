@@ -5,11 +5,25 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import ErrorState from "@/components/ui/ErrorState";
 import LoadingState from "@/components/ui/LoadingState";
+import {
+  formatIncidentDisplayTitle,
+  labelBranch,
+  labelCategory,
+  labelOrigin,
+  labelStatus,
+} from "@/lib/incident-labels";
 import { getManagerIncidentById } from "@/lib/incidents-manager-api";
 import { IncidentManagerRecord } from "@/types/incidents-manager";
 
-function toLabel(value: string): string {
-  return value.replaceAll("_", " ");
+function formatTimestamp(value: string): string {
+  const parsed = Date.parse(value);
+  if (Number.isNaN(parsed)) {
+    return value;
+  }
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(parsed));
 }
 
 export default function IncidentDetailPage(): React.JSX.Element {
@@ -54,11 +68,18 @@ export default function IncidentDetailPage(): React.JSX.Element {
           >
             ← Back to incidents
           </Link>
-          <p className="mt-4 bo-eyebrow">Incident Manager</p>
-          <h1 className="mt-1 bo-title">Incident Detail</h1>
+          <p className="mt-4 bo-eyebrow">Incidents</p>
+          <h1 className="mt-1 bo-title">
+            {incident
+              ? formatIncidentDisplayTitle(incident.title, incident.category)
+              : "Incident detail"}
+          </h1>
+          {incident ? (
+            <p className="mt-2 text-sm bo-muted">Ticket #{incident.id}</p>
+          ) : null}
         </header>
 
-        {loading ? <LoadingState label="Loading incident detail..." /> : null}
+        {loading ? <LoadingState label="Loading ticket…" /> : null}
 
         {error ? (
           <ErrorState
@@ -71,41 +92,39 @@ export default function IncidentDetailPage(): React.JSX.Element {
         {incident ? (
           <section className="bo-card-lg">
             <dl className="grid gap-4 text-sm md:grid-cols-2">
-              <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">id</dt>
-                <dd className="mt-1 font-semibold text-[color:var(--bo-fg)]">{incident.id}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">title</dt>
-                <dd className="mt-1 font-semibold text-[color:var(--bo-fg)]">{incident.title}</dd>
-              </div>
               <div className="md:col-span-2">
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">description</dt>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Description</dt>
                 <dd className="mt-1 text-[color:var(--bo-fg)]">{incident.description}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">category</dt>
-                <dd className="mt-1 text-[color:var(--bo-fg)]">{toLabel(incident.category)}</dd>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Category</dt>
+                <dd className="mt-1 text-[color:var(--bo-fg)]">
+                  {labelCategory(incident.category)}
+                </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">status</dt>
-                <dd className="mt-1 text-[color:var(--bo-fg)]">{toLabel(incident.status)}</dd>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Status</dt>
+                <dd className="mt-1 text-[color:var(--bo-fg)]">{labelStatus(incident.status)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">origin</dt>
-                <dd className="mt-1 text-[color:var(--bo-fg)]">{toLabel(incident.origin)}</dd>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Origin</dt>
+                <dd className="mt-1 text-[color:var(--bo-fg)]">{labelOrigin(incident.origin)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">branch</dt>
-                <dd className="mt-1 text-[color:var(--bo-fg)]">{toLabel(incident.branch)}</dd>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Branch</dt>
+                <dd className="mt-1 text-[color:var(--bo-fg)]">{labelBranch(incident.branch)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">created_at</dt>
-                <dd className="mt-1 text-[color:var(--bo-fg)]">{incident.created_at}</dd>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Created</dt>
+                <dd className="mt-1 text-[color:var(--bo-fg)]">
+                  {formatTimestamp(incident.created_at)}
+                </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">updated_at</dt>
-                <dd className="mt-1 text-[color:var(--bo-fg)]">{incident.updated_at}</dd>
+                <dt className="text-xs uppercase tracking-[0.12em] bo-muted">Updated</dt>
+                <dd className="mt-1 text-[color:var(--bo-fg)]">
+                  {formatTimestamp(incident.updated_at)}
+                </dd>
               </div>
             </dl>
           </section>

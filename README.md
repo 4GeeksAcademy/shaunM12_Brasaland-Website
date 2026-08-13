@@ -10,6 +10,7 @@ Brasaland transversal project for the **4Geeks Academy AI Engineering** program:
 Business context: [CONTEXT.md](./CONTEXT.md)  
 Agent protocol (Cursor/AI): [agents.md](./agents.md)  
 Milestone 1 spec (website + Brasa Points): [context-1-milestone-1.md](./memory-bank/historical-reference/context-1-milestone-1.md)  
+Portfolio polish (headers, demo seed, Support showcase): [context-32-backoffice-portfolio-polish.md](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)  
 All milestone specs: [memory-bank/historical-reference/context-index.md](./memory-bank/historical-reference/context-index.md)
 
 ---
@@ -45,6 +46,8 @@ All milestone specs: [memory-bank/historical-reference/context-index.md](./memor
 
 ## Quick start
 
+> **Port map:** Local `npm run dev` uses backoffice **:3000** and website **:3001**. Docker Compose flips that — website **:3000**, backoffice **:3001**. Always check which mode you are in.
+
 ```bash
 npm install
 cp .env.example .env   # JWT_SECRET_KEY, DATABASE_URL, Qdrant, MCP, RAG keys — see template
@@ -53,6 +56,57 @@ npm run api:dev          # http://127.0.0.1:8000
 cd uis/backoffice && npm install && npm run dev   # http://localhost:3000
 cd uis/website && npm install && npm run dev      # http://localhost:3001 (public site + /register)
 ```
+
+---
+
+## 5-minute showcase demo
+
+Curated walkthrough for reviewers — public guest experience → live analytics in the backoffice.
+
+### Prerequisites
+
+```bash
+cp .env.example .env   # DATABASE_URL, JWT_SECRET_KEY, Gemini/embedding keys as needed
+npm run docker:up:core # or: api:dev + website + backoffice separately
+npm run demo:seed      # inventory + ops/website telemetry + sample registrations
+```
+
+> **Ports:** Docker → website **:3000**, backoffice **:3001**. Local `npm run dev` flips those.
+
+### Walkthrough
+
+| Step | Where | What to do |
+| ---- | ----- | ---------- |
+| 1 | Website `/` | Open the home page — brand, EN/ES toggle, Staff login in header/footer |
+| 2 | Chat widget | Ask *“What are Brasaland hours?”* or a menu/loyalty question |
+| 3 | `/menu` | Browse categories via the sidebar; optionally add an item to the mock cart |
+| 4 | `/register` | Optional live signup, or skip — seed already inserted demo members |
+| 5 | Backoffice `/login` | Sign in with your staff account |
+| 6 | **Registration Analytics** | Confirm seeded rows (Ana, Carlos, Maya, …) |
+| 7 | **Website Analytics** | Chat / pickup / CTA / registration funnel from seed telemetry |
+| 8 | **Operations Analytics** | Consumption, stock-outs, waste ratio, auth failures |
+| 9 | **Stock Control** (`/inventory/products`) | Search / stock chips — default “Needs attention” |
+| 10 | **Support** (`/support`) | Showcase chips: Live incidents → Inventory → Policy → Memory (needs MCP + Qdrant) |
+| 11 | Optional | **Knowledge** (manuals-only RAG); **RFP** intake strip; **Reporting** weekly KPIs; cross-links Staff ↔ Public site |
+
+Portfolio polish rationale: [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md).
+
+### Demo seed details
+
+`npm run demo:seed` is **safe by default** (fills gaps only):
+
+1. Seeds inventory **only if the catalogue is empty**  
+2. Seeds telemetry **only if `telemetry_events` is empty**  
+3. Inserts Brasa Points demo registrations (skips emails that already exist)
+
+**Destructive wipe + reseed** (inventory truncate + telemetry truncate) requires an explicit choice:
+
+```bash
+npm run demo:seed:wipe
+# or: cd services/api && uv run python -m seeds.demo --wipe
+```
+
+Do not run wipe unless you intend to replace live inventory/telemetry data. Individual wipe loaders: `npm run api:inventory-seed`, `npm run api:telemetry-seed` (both pass `--wipe`). Registrations-only: `cd services/api && uv run python -m seeds.registrations`.
 
 ### Brasa Points registration demo (Context 31)
 
@@ -126,7 +180,7 @@ npm run docker:up      # API, website, backoffice, MCP, Qdrant, Redis, workers
 npm run docker:smoke   # quick HTTP checks
 ```
 
-Open http://localhost:3001/support — requires MCP at `:8765` (included in Compose).
+Open the Support Agent at **http://localhost:3001/support** (Docker backoffice). Local npm backoffice is **http://localhost:3000/support**. MCP listens on `:8765`.
 
 **Local dev (multi-terminal alternative):**
 
@@ -215,16 +269,17 @@ Spec: [context-14](./memory-bank/historical-reference/context-14-containerizatio
 | `/` | Dashboard | Milestone 3–4 |
 | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Auth flows | [context-7](./memory-bank/historical-reference/context-7-authentication-and-route-restriction.md), [context-8](./memory-bank/historical-reference/context-8-authentication-flows-frontend.md) |
 | `/incidents`, `/incidents/[id]` | Centralized incident manager | [context-13](./memory-bank/historical-reference/context-13-centralized-incident-manager.md) |
-| `/suppliers` | Supplier directory | [context-6](./memory-bank/historical-reference/context-6-supplier-directory.md) |
-| `/inventory/*` | Products, inbound/outbound orders | [context-11](./memory-bank/historical-reference/context-11-milestone-5-backend-inventory-management.md), [context-12](./memory-bank/historical-reference/context-12-milestone-5-backoffice-inventory-interface.md) |
-| `/reporting` | Weekly KPIs + manual pipeline trigger | [context-16](./memory-bank/historical-reference/context-16-milestone-6-data-pipeline-design.md), Celery [context-18](./memory-bank/historical-reference/context-18-message-queues-async-tasks.md) |
+| `/suppliers` | Supplier directory (incl. seafood / alcohol categories) | [context-6](./memory-bank/historical-reference/context-6-supplier-directory.md), polish [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
+| `/inventory/*` | Stock Control, inbound/outbound, order history | [context-11](./memory-bank/historical-reference/context-11-milestone-5-backend-inventory-management.md), [context-12](./memory-bank/historical-reference/context-12-milestone-5-backoffice-inventory-interface.md), polish [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
+| `/reporting` | Weekly KPIs + manual pipeline trigger | [context-16](./memory-bank/historical-reference/context-16-milestone-6-data-pipeline-design.md), Celery [context-18](./memory-bank/historical-reference/context-18-message-queues-async-tasks.md), polish [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
 | `/registration-analytics` | Brasa Points registration analytics (live Postgres via `GET /registrations`) | [context-31](./memory-bank/historical-reference/context-31-brasa-points-registration.md) |
 | `/website-analytics` | Public website telemetry funnel — chat, pickup, CTAs, registration events | [context-30](./memory-bank/historical-reference/context-30-website-telemetry.md) |
+| `/operations-analytics` | Ops/inventory telemetry KPIs (`GET /telemetry/report`) | [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md), Milestone 6 report API |
 | `/data-processing` | Incident file analyzer UI | [context-5](./memory-bank/historical-reference/context-5-incident-file-analyzer.md) |
 | `/candidates/[id]` | HR candidate detail (demo) | Milestone 3–4 |
-| `/knowledge` | RAG knowledge assistant | [context-21](./memory-bank/historical-reference/context-21-rag-knowledge-base.md) |
-| `/rfp`, `/rfp/[id]` | RFP intake, draft, approval, final document + live SSE ticket feed | [context-27 P1–P3](./memory-bank/historical-reference/context-27-milestone-9-rfp-intake-routing-p1.md), SSE [context-28 P1](./memory-bank/historical-reference/context-28-milestone-10-real-time-systems-sse-p1.md) |
-| `/support` | LangGraph support agent — **WebSocket** streaming, interrupt, reconnect, memory coaching | [context-23](./memory-bank/historical-reference/context-23-support-agent-langgraph-p1.md)–[26](./memory-bank/historical-reference/context-26-milestone-8-agent-memory.md), WS [context-28 P2](./memory-bank/historical-reference/context-28-milestone-10-real-time-systems-websocket-chat-streaming-p2.md) |
+| `/knowledge` | Company knowledge base (manuals RAG) | [context-21](./memory-bank/historical-reference/context-21-rag-knowledge-base.md), polish [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
+| `/rfp`, `/rfp/[id]` | RFP intake, draft, approval, final document + live SSE ticket feed | [context-27 P1–P3](./memory-bank/historical-reference/context-27-milestone-9-rfp-intake-routing-p1.md), SSE [context-28 P1](./memory-bank/historical-reference/context-28-milestone-10-real-time-systems-sse-p1.md), polish [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
+| `/support` | Operations Agent — **WebSocket** streaming, interrupt, memory coaching, showcase chips | [context-23](./memory-bank/historical-reference/context-23-support-agent-langgraph-p1.md)–[26](./memory-bank/historical-reference/context-26-milestone-8-agent-memory.md), WS [context-28 P2](./memory-bank/historical-reference/context-28-milestone-10-real-time-systems-websocket-chat-streaming-p2.md), polish [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
 
 Route/proxy conventions: [context-22](./memory-bank/historical-reference/context-22-route-conventions.md).
 
@@ -250,6 +305,7 @@ Status reflects work through **Milestone 9** (RFP agentic workflow on `main`) an
 | **29** | Done | Public website customer chatbot — guest KB (EN+ES), guardrails, 144 eval rows | `services/api/customer_chat/`, `uis/website/components/chat/`, [context-29](./memory-bank/historical-reference/context-29-website-chatbot.md) |
 | **30** | Done | Public website telemetry — 13 guest events, contract evals, `/website-analytics` | `uis/website/lib/telemetry.ts`, [context-30](./memory-bank/historical-reference/context-30-website-telemetry.md), [docs/telemetry/README.md](./docs/telemetry/README.md) |
 | **31** | Done | Brasa Points registration — Postgres, `/register`, live analytics, funnel telemetry | `services/api/registrations/`, [context-31](./memory-bank/historical-reference/context-31-brasa-points-registration.md) |
+| **32** | Done | Portfolio polish — ops headers, Stock Control UX, Support showcase path, safe `demo:seed` | [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
 
 ### Cross-cutting workstreams (also shipped)
 
@@ -264,6 +320,7 @@ Status reflects work through **Milestone 9** (RFP agentic workflow on `main`) an
 | **Public customer chat** | Guest widget on website; `POST /customer/chat/query`; separate from Support Agent | [context-29](./memory-bank/historical-reference/context-29-website-chatbot.md) |
 | **Website telemetry** | Guest event capture, contract evals, `/website-analytics` dashboard | [context-30](./memory-bank/historical-reference/context-30-website-telemetry.md) |
 | **Brasa Points registration** | Guest `POST /registrations`, `/register` form, live `/registration-analytics` | [context-31](./memory-bank/historical-reference/context-31-brasa-points-registration.md) |
+| **Portfolio polish** | Showcase headers, Operations Analytics, inventory/supplier demo UX, Support Operations Agent path, safe demo seed | [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md) |
 
 ### Agent stack (Milestones 7–8 + SEC/MCP)
 

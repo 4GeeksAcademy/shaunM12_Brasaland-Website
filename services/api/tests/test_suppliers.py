@@ -8,20 +8,33 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 
-def test_seed_loads_fifteen_suppliers(client: TestClient):
+def test_seed_loads_directory_suppliers(client: TestClient):
     response = client.get("/suppliers")
     assert response.status_code == 200
     suppliers = response.json()
-    assert len(suppliers) == 15
+    assert len(suppliers) == 36
     assert sum(item["status"] == "suspended" for item in suppliers) == 2
 
 
 def test_filter_by_country_and_category(client: TestClient):
     usa_meat = client.get("/suppliers", params={"country": "USA", "category": "meat"})
     assert usa_meat.status_code == 200
-    rows = usa_meat.json()
-    assert len(rows) == 1
-    assert rows[0]["name"] == "Miami Meat Distributors LLC"
+    meat_names = {row["name"] for row in usa_meat.json()}
+    assert "Miami Meat Distributors LLC" in meat_names
+    assert "MiamiMeat Co." in meat_names
+
+    seafood = client.get("/suppliers", params={"category": "seafood"})
+    assert seafood.status_code == 200
+    seafood_names = {row["name"] for row in seafood.json()}
+    assert "Florida Gulf Seafood Co." in seafood_names
+    assert "Pacífico Seafood S.A." in seafood_names
+    assert "Caribbean Catch Distributors" in seafood_names
+
+    alcohol = client.get("/suppliers", params={"category": "alcohol"})
+    assert alcohol.status_code == 200
+    alcohol_names = {row["name"] for row in alcohol.json()}
+    assert "Florida Craft Distributing" in alcohol_names
+    assert "Andes Craft Beverage Co." in alcohol_names
 
     beverages = client.get("/suppliers", params={"category": "beverages"})
     assert beverages.status_code == 200

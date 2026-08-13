@@ -2,7 +2,7 @@
 
 Telemetry design docs and eval fixtures for Milestone 6 ingest plus public website instrumentation (Context 30) and Brasa Points funnel events (Context 31).
 
-> Parent: [../../README.md](../../README.md) · Spec: [context-30](../../memory-bank/historical-reference/context-30-website-telemetry.md)
+> Parent: [../../README.md](../../README.md) · Spec: [context-30](../../memory-bank/historical-reference/context-30-website-telemetry.md) · Ops dashboard polish: [context-32](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)
 
 ## Key files
 
@@ -24,6 +24,8 @@ Telemetry design docs and eval fixtures for Milestone 6 ingest plus public websi
 | Dashboard | Backoffice `/website-analytics` |
 
 Registration metrics stay on **`/registration-analytics`** (Postgres registrations) — do not merge with website telemetry dashboard.
+
+Ops / inventory KPIs live on **`/operations-analytics`** (`GET /telemetry/report`) — separate from weekly **`/reporting`**.
 
 ## Tests
 

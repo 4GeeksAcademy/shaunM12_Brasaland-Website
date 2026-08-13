@@ -10,24 +10,42 @@ VALID_CATEGORIES = (
 
 VALID_STATUSES = ("OPEN", "CLOSED", "DISCARDED")
 
-APPROVED_LOCATION_IDS = frozenset(
-    {
-        "COL-01",
-        "COL-02",
-        "COL-03",
-        "COL-04",
-        "COL-05",
-        "COL-06",
-        "COL-07",
-        "COL-08",
-        "COL-09",
-        "COL-10",
-        "FLA-01",
-        "FLA-02",
-        "FLA-03",
-        "FLA-04",
-    }
+_CANONICAL_BRANCHES = (
+    "medellin_centro",
+    "medellin_laureles",
+    "medellin_envigado",
+    "bogota_chapinero",
+    "bogota_usaquen",
+    "cali_granada",
+    "barranquilla_norte",
+    "miami_beach",
+    "miami_brickell",
+    "fort_lauderdale",
+    "orlando_idrive",
+    "tampa_bay",
+    "west_palm_beach",
+    "jacksonville",
 )
+
+_LEGACY_LOCATION_IDS = (
+    "COL-01",
+    "COL-02",
+    "COL-03",
+    "COL-04",
+    "COL-05",
+    "COL-06",
+    "COL-07",
+    "COL-08",
+    "COL-09",
+    "COL-10",
+    "FLA-01",
+    "FLA-02",
+    "FLA-03",
+    "FLA-04",
+)
+
+# Accept canonical branch slugs and legacy COL-*/FLA-* codes.
+APPROVED_LOCATION_IDS = frozenset(_CANONICAL_BRANCHES) | frozenset(_LEGACY_LOCATION_IDS)
 
 REQUIRED_FIELDS = (
     "incidentId",

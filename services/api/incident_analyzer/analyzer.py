@@ -43,12 +43,21 @@ def _empty_breakdowns() -> dict[str, Any]:
     }
 
 
-def analyze_dataframe(df: pd.DataFrame, source_path: str = "uploaded.csv") -> AnalysisResult:
+def analyze_dataframe(
+    df: pd.DataFrame, source_path: str = "uploaded.csv"
+) -> AnalysisResult:
+    result, _records = analyze_dataframe_with_records(df, source_path)
+    return result
+
+
+def analyze_dataframe_with_records(
+    df: pd.DataFrame, source_path: str = "uploaded.csv"
+) -> tuple[AnalysisResult, list[NormalizedIncidentRecord]]:
     df = preprocess_dataframe(df)
     df, missing_columns = resolve_columns(df)
 
     if missing_columns:
-        return {
+        empty: AnalysisResult = {
             "sourcePath": source_path,
             "schemaError": "Missing required columns: " + ", ".join(sorted(missing_columns)),
             "totalProcessed": len(df),
@@ -60,6 +69,7 @@ def analyze_dataframe(df: pd.DataFrame, source_path: str = "uploaded.csv") -> An
             "invalidRowSamples": list(range(2, len(df) + 2)),
             **_empty_breakdowns(),
         }
+        return empty, []
 
     invalid_reasons: Counter[str] = Counter()
     invalid_row_samples: list[int] = []
@@ -98,7 +108,7 @@ def analyze_dataframe(df: pd.DataFrame, source_path: str = "uploaded.csv") -> An
         else None
     )
 
-    return {
+    result: AnalysisResult = {
         "sourcePath": source_path,
         "schemaError": None,
         "totalProcessed": len(df),
@@ -113,8 +123,18 @@ def analyze_dataframe(df: pd.DataFrame, source_path: str = "uploaded.csv") -> An
         "closedCaseCount": closed_case_count,
         "satisfactionScoreBreakdown": satisfaction_breakdown,
     }
+    return result, valid_records
 
 
-def analyze_from_bytes(payload: bytes, source_path: str = "uploaded.csv") -> AnalysisResult:
+def analyze_from_bytes(
+    payload: bytes, source_path: str = "uploaded.csv"
+) -> AnalysisResult:
+    result, _records = analyze_from_bytes_with_records(payload, source_path)
+    return result
+
+
+def analyze_from_bytes_with_records(
+    payload: bytes, source_path: str = "uploaded.csv"
+) -> tuple[AnalysisResult, list[NormalizedIncidentRecord]]:
     df = load_csv_bytes(payload)
-    return analyze_dataframe(df, source_path)
+    return analyze_dataframe_with_records(df, source_path)

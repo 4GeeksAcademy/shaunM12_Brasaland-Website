@@ -1,8 +1,8 @@
 # Brasaland Backoffice
 
-Internal Next.js + TypeScript ops app (incidents, suppliers, inventory, reporting, knowledge, support agent, …).
+Internal Next.js + TypeScript ops app (incidents, suppliers, inventory, reporting, knowledge, RFP, support agent, analytics).
 
-> Parent overview: [../../README.md](../../README.md) · API: [../../services/api/README.md](../../services/api/README.md) · Route conventions: [../../memory-bank/historical-reference/context-22-route-conventions.md](../../memory-bank/historical-reference/context-22-route-conventions.md)
+> Parent overview: [../../README.md](../../README.md) · API: [../../services/api/README.md](../../services/api/README.md) · Route conventions: [../../memory-bank/historical-reference/context-22-route-conventions.md](../../memory-bank/historical-reference/context-22-route-conventions.md) · Portfolio polish: [../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)
 
 ## Main routes
 
@@ -10,24 +10,25 @@ Internal Next.js + TypeScript ops app (incidents, suppliers, inventory, reportin
 
 | Path | Purpose |
 | ---- | ------- |
-| `/` | Executive Assistant talent pipeline (4Geeks tracker) |
+| `/` | Candidate Tracker — Executive Assistant hiring pipeline (4Geeks tracker) |
 | `/candidates/[id]` | Candidate detail |
-| `/data-processing` | Milestone 2 ops dashboard (`src/` logic) |
+| `/data-processing` | Sales & operations snapshot — sample sales/waste/location reports |
 | `/registration-analytics` | Brasa Points registration analytics — live Postgres via `GET /registrations` (client-side load) |
 | `/website-analytics` | Public website telemetry — chat, pickup, CTAs, registration funnel (`GET /telemetry/report/website`) |
+| `/operations-analytics` | Operations analytics — consumption, stock-outs, waste, auth (`GET /telemetry/report`) |
 | `/incidents` | Incident manager + CSV analyzer |
 | `/incidents/[id]` | Incident detail |
-| `/suppliers` | Supplier directory |
+| `/suppliers` | Supplier directory (produce, seafood, alcohol, …) |
 | `/suppliers/[id]` | Supplier detail |
 | `/inventory` | Redirects to `/inventory/products` |
-| `/inventory/products` | Product stock dashboard |
+| `/inventory/products` | **Stock Control** — search, stock/category chips, pagination |
 | `/inventory/orders/inbound` | Log inbound delivery |
 | `/inventory/orders/outbound` | Log outbound consumption/waste |
 | `/inventory/orders` | Combined order history (read-only) |
-| `/reporting` | Weekly location KPI dashboard |
-| `/rfp`, `/rfp/[id]` | RFP intake, draft review, approval, final document + live SSE ticket feed |
-| `/knowledge` | RAG knowledge query + reindex (needs Qdrant) |
-| `/support` | LangGraph support agent — **WebSocket** streaming chat (needs Qdrant; MCP for incidents) |
+| `/reporting` | Weekly location KPI dashboard (pipeline) |
+| `/rfp`, `/rfp/[id]` | RFP Proposal Intake → ticket workspace + live SSE feed |
+| `/knowledge` | Company Knowledge Base — manuals RAG + reindex (needs Qdrant) |
+| `/support` | **Operations Agent** — WebSocket chat, showcase chips, memory coaching (Qdrant; MCP for incidents) |
 | `/account/profile` | User profile |
 | `/account/users` | User admin (admin only) |
 
@@ -105,6 +106,14 @@ External tracker: `NEXT_PUBLIC_TRACKER_API_BASE_URL`.
 - **Browser URLs** use camelCase: `?productId=7&locationId=3`, `?referenceDate=2026-04-23`.
 - **FastAPI calls** use snake_case: `?location_id=3`, `?week_start=2026-07-21`.
 - Helpers live in `lib/query-params.ts`; API clients in `lib/inventory.ts`, `lib/reporting.ts`, etc. perform the mapping.
+
+### Cross-app links
+
+Set `NEXT_PUBLIC_WEBSITE_URL` (local default `:3001`, Docker `:3000`) so the session bar **Public site** link works. See root `.env.example`.
+
+## Portfolio polish (Context 32)
+
+Shared ops headers, Stock Control filters, Knowledge vs Support positioning, RFP intake chrome, and Support **Operations Agent** showcase chips are documented in [context-32](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md). Safe demo data: `npm run demo:seed` from repo root (do not wipe unless asked).
 
 ## Build
 

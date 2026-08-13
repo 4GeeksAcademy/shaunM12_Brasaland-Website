@@ -2,6 +2,7 @@ import { formatApiError } from "@/lib/api-error";
 import { authorizedFetch } from "@/lib/http";
 import {
   IncidentAnalysisResult,
+  IncidentImportResult,
   IncidentManagerSummary,
   ManagedIncident,
   ManagedIncidentCreate,
@@ -90,6 +91,17 @@ export async function downloadIncidentResults(): Promise<Blob> {
   }
 
   return response.blob();
+}
+
+export async function importAnalyzedIncidents(): Promise<IncidentImportResult> {
+  const response = await authorizedFetch(
+    `${getBaseUrl()}${incidentPath("/analyze/import")}`,
+    { method: "POST" },
+  );
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+  return (await response.json()) as IncidentImportResult;
 }
 
 export async function listManagedIncidents(): Promise<ManagedIncident[]> {

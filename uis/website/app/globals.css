@@ -145,6 +145,34 @@ button {
   gap: 0.5rem;
 }
 
+.site-staff-login {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  padding: 0.35rem 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.site-staff-login:hover {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+  color: var(--text);
+}
+
+.site-staff-login-desktop {
+  display: none;
+}
+
 .site-nav-list {
   display: flex;
   align-items: center;
@@ -865,7 +893,7 @@ button {
 }
 
 .menu-page-main {
-  max-width: 52rem;
+  max-width: 72rem;
 }
 
 .menu-page-hero {
@@ -885,6 +913,7 @@ button {
   color: var(--text-muted);
   font-size: 1.05rem;
   line-height: 1.75;
+  max-width: 42rem;
 }
 
 .menu-page-badges {
@@ -906,68 +935,78 @@ button {
   text-transform: uppercase;
 }
 
-.menu-category-nav {
-  position: sticky;
-  z-index: 40;
-  top: 4.5rem;
-  margin-inline: -0.15rem;
-  padding-block: 0.75rem;
-  background: linear-gradient(
-    to bottom,
-    var(--page) 70%,
-    rgb(250 248 242 / 0)
-  );
+.menu-catalog-layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
 }
 
-[data-theme="dark"] .menu-category-nav {
-  background: linear-gradient(
-    to bottom,
-    var(--page) 70%,
-    rgb(16 20 27 / 0)
-  );
+.menu-category-sidebar {
+  min-width: 0;
+}
+
+.menu-category-sidebar-label {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .menu-category-nav-list {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
 }
 
-.menu-category-pill {
-  display: inline-flex;
-  flex: none;
+.menu-category-link {
+  display: flex;
   align-items: center;
-  padding: 0.55rem 0.95rem;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0.85rem;
   background: var(--surface);
   color: var(--text-muted);
   font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-decoration: none;
   transition:
     border-color 160ms ease,
     color 160ms ease,
-    background-color 160ms ease;
+    background-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.menu-category-pill:hover {
+.menu-category-link:hover {
   border-color: var(--brand-blue);
   color: var(--text);
+  background: var(--surface-soft);
+}
+
+.menu-category-link-active {
+  border-color: var(--brand-yellow-strong);
+  background: color-mix(in srgb, var(--brand-yellow) 18%, var(--surface));
+  color: var(--text);
+}
+
+.menu-category-link:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
 }
 
 .menu-sections {
   display: grid;
   gap: 2.5rem;
-  padding-top: 1rem;
+  min-width: 0;
 }
 
 .menu-section-block {
-  scroll-margin-top: 8.5rem;
-  padding-top: 0.5rem;
+  scroll-margin-top: 5.5rem;
+  padding-top: 0.25rem;
 }
 
 .menu-section-title {
@@ -985,6 +1024,41 @@ button {
   border-radius: 999px;
   background: var(--brand-yellow);
   content: "";
+}
+
+@media (min-width: 900px) {
+  .menu-catalog-layout {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .menu-category-sidebar {
+    position: sticky;
+    top: 5.25rem;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+    scrollbar-width: thin;
+  }
+
+  .menu-category-nav-list {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .menu-category-link {
+    border-radius: 0.75rem;
+    border-left-width: 3px;
+    border-left-color: transparent;
+  }
+
+  .menu-category-link:hover {
+    border-left-color: var(--brand-yellow);
+  }
+
+  .menu-category-link-active {
+    border-left-color: var(--brand-yellow);
+  }
 }
 
 .menu-item-list {
@@ -1099,6 +1173,21 @@ button {
   color: #111;
   font-size: 0.8125rem;
   font-weight: 800;
+}
+
+.pickup-cart-bar-actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.pickup-cart-bar-clear {
+  min-height: 2.5rem;
+  padding-inline: 0.9rem;
+  font-size: 0.8125rem;
 }
 
 .pickup-cart-bar-cta {
@@ -1221,6 +1310,21 @@ button {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
+}
+
+.pickup-actions .button-secondary,
+.pickup-cart-bar .button-secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  backdrop-filter: none;
+}
+
+.pickup-actions .button-secondary:hover,
+.pickup-cart-bar .button-secondary:hover {
+  border-color: var(--brand-blue);
+  background: var(--surface-soft);
+  color: var(--text);
 }
 
 .pickup-form {
@@ -1511,6 +1615,10 @@ button {
     display: none;
   }
 
+  .site-staff-login-desktop {
+    display: inline-flex;
+  }
+
   .site-mobile-nav {
     display: none !important;
   }
@@ -1539,6 +1647,12 @@ button {
   align-items: flex-end;
   gap: 1rem;
   pointer-events: none;
+}
+
+/* Keep FAB above the mock pickup cart bar on menu / pickup flows. */
+.menu-page-shell .customer-chat-root,
+.pickup-flow-shell .customer-chat-root {
+  bottom: 5.75rem;
 }
 
 .customer-chat-root > * {
@@ -1972,11 +2086,21 @@ button {
     align-items: stretch;
   }
 
+  .menu-page-shell .customer-chat-root,
+  .pickup-flow-shell .customer-chat-root {
+    bottom: 0;
+  }
+
   .customer-chat-fab {
     align-self: flex-end;
     margin: 0 1rem 1rem;
     min-height: 3.65rem;
     font-size: 1rem;
+  }
+
+  .menu-page-shell .customer-chat-fab,
+  .pickup-flow-shell .customer-chat-fab {
+    margin-bottom: 5.5rem;
   }
 
   .customer-chat-panel {

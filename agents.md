@@ -26,6 +26,7 @@ On conflict: follow higher tier; flag discrepancy to developer. Never edit prote
 - Do NOT spawn broad exploration subagents unless the developer asks for an audit or architecture review.
 - Responses: cite line ranges; do not paste whole files.
 - When in doubt whether **technical** conventions apply (paths, proxies, env, camelCase/snake_case, package boundaries), read `memory-bank/techContext.md` once before editing.
+- **Never wipe/reseed inventory or telemetry** (`demo:seed:wipe`, `--wipe`, `api:inventory-seed`, `api:telemetry-seed`, `TRUNCATE` on those tables) unless the developer explicitly asks to wipe and reseed. Prefer `npm run demo:seed` (safe fill). See `.cursor/rules/no-destructive-seed-wipe.mdc` and portfolio polish notes in `memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md` (read only when that task is in scope).
 
 ---
 

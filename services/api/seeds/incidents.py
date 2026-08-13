@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Load historical incident CSV rows into centralized incident manager tables."""
+"""Load historical incident CSV rows into centralized incident manager tables.
+
+Safe by default (idempotent inserts). Pass ``--wipe`` to truncate incident
+tables first, then reseed from the class CSV plus densified demo rows.
+"""
 
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from sqlalchemy import text
 from sqlmodel import Session
 
 from database import get_engine
 from incidents import repository
+from incidents.constants import BRANCH_VALUES, CATEGORY_LABELS, ORIGIN_VALUES
 from incidents.schemas import IncidentCreate
 
 
@@ -38,6 +46,9 @@ from packages.shared.incidents_validation import (  # noqa: E402
     normalize_legacy_status,
     parse_legacy_date,
 )
+
+# Extra showcase volume beyond the class CSV (~100 rows).
+_DENSE_EXTRA_COUNT = 280
 
 
 @dataclass
@@ -85,11 +96,18 @@ def _assert_analyzer_valid(row: dict[str, str]) -> None:
             raise ValueError("satisfaction_score out of range")
 
 
+def _title_from_description(category: str, description: str) -> str:
+    cleaned = " ".join(description.split())
+    if cleaned:
+        if len(cleaned) <= 72:
+            return cleaned[0].upper() + cleaned[1:] if cleaned else cleaned
+        return cleaned[:69].rstrip() + "…"
+    return CATEGORY_LABELS.get(category, "Incident")
+
+
 def _build_payload(row: dict[str, str]) -> IncidentCreate:
     _assert_analyzer_valid(row)
 
-    title_source = (row.get("category") or "incident").strip()
-    title = f"Historical Incident - {title_source}"
     description = (row.get("description") or "").strip()
     if not description:
         raise ValueError("description is required")
@@ -104,6 +122,7 @@ def _build_payload(row: dict[str, str]) -> IncidentCreate:
         raise ValueError("location_id does not map to a supported branch")
 
     created_at = parse_legacy_date(row.get("date"))
+    title = _title_from_description(category, description)
 
     # Historical import policy: every CSV row is treated as customer-origin.
     return IncidentCreate(
@@ -117,42 +136,124 @@ def _build_payload(row: dict[str, str]) -> IncidentCreate:
     )
 
 
-def seed_incidents() -> SeedStats:
+def _wipe_incident_tables(session: Session) -> None:
+    """DESTRUCTIVE: clear incident tickets and seed keys only."""
+    session.exec(text("TRUNCATE incident_seed_key, incident RESTART IDENTITY CASCADE"))
+    session.commit()
+
+
+def _load_csv_templates() -> list[dict[str, str]]:
     csv_path = _csv_path()
     if not csv_path.exists():
         raise FileNotFoundError(f"CSV file not found: {csv_path}")
+    with csv_path.open("r", encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
 
+
+def _seed_csv_rows(session: Session, rows: list[dict[str, str]], stats: SeedStats) -> None:
+    for row_number, row in enumerate(rows, start=2):
+        source_key = _source_key(row, row_number)
+        if repository.has_seed_key(session, source_key):
+            stats.skipped_duplicates += 1
+            continue
+
+        try:
+            payload = _build_payload(row)
+            repository.create_seeded_incident(session, payload, source_key=source_key)
+            stats.inserted += 1
+        except Exception as exc:  # noqa: BLE001 — report and continue
+            stats.invalid += 1
+            print(
+                f"[seed-incidents] row {row_number} skipped: {exc}",
+                file=sys.stderr,
+            )
+
+
+def _seed_dense_rows(
+    session: Session,
+    templates: list[dict[str, str]],
+    stats: SeedStats,
+) -> None:
+    """Add extra demo tickets across all 14 sites using CSV descriptions as templates."""
+    usable: list[tuple[str, str, str]] = []
+    for row in templates:
+        try:
+            _assert_analyzer_valid(row)
+        except ValueError:
+            continue
+        category = normalize_legacy_category(row.get("category"))
+        description = (row.get("description") or "").strip()
+        status = normalize_legacy_status(row.get("status")) or "open"
+        if not category or not description:
+            continue
+        usable.append((category, description, status))
+
+    if not usable:
+        return
+
+    base = datetime(2024, 6, 1, 12, 0, tzinfo=timezone.utc)
+    statuses = ("open", "in_progress", "resolved", "discarded")
+
+    for index in range(_DENSE_EXTRA_COUNT):
+        source_key = f"dense_incident:{index + 1:04d}"
+        if repository.has_seed_key(session, source_key):
+            stats.skipped_duplicates += 1
+            continue
+
+        category, description, csv_status = usable[index % len(usable)]
+        branch = BRANCH_VALUES[index % len(BRANCH_VALUES)]
+        origin = ORIGIN_VALUES[index % len(ORIGIN_VALUES)]
+        # Mix CSV-derived statuses with lifecycle variety for the dashboard.
+        if index % 5 == 0:
+            status = statuses[index % len(statuses)]
+        else:
+            status = csv_status if csv_status in statuses else "open"
+
+        created_at = base + timedelta(days=index % 120, hours=index % 18)
+        title = _title_from_description(category, description)
+
+        payload = IncidentCreate(
+            title=title,
+            description=description,
+            category=category,  # type: ignore[arg-type]
+            status=status,  # type: ignore[arg-type]
+            origin=origin,  # type: ignore[arg-type]
+            branch=branch,  # type: ignore[arg-type]
+            created_at=created_at,
+        )
+        repository.create_seeded_incident(session, payload, source_key=source_key)
+        stats.inserted += 1
+
+
+def seed_incidents(*, wipe: bool = False) -> SeedStats:
+    templates = _load_csv_templates()
     stats = SeedStats()
 
-    with csv_path.open("r", encoding="utf-8", newline="") as handle, Session(
-        get_engine()
-    ) as session:
-        reader = csv.DictReader(handle)
-        for row_number, row in enumerate(reader, start=2):
-            source_key = _source_key(row, row_number)
-            if repository.has_seed_key(session, source_key):
-                stats.skipped_duplicates += 1
-                continue
-
-            try:
-                payload = _build_payload(row)
-                repository.create_seeded_incident(
-                    session, payload, source_key=source_key
-                )
-                stats.inserted += 1
-            except Exception as exc:  # noqa: BLE001 — report and continue
-                stats.invalid += 1
-                print(
-                    f"[seed-incidents] row {row_number} skipped: {exc}",
-                    file=sys.stderr,
-                )
+    with Session(get_engine()) as session:
+        if wipe:
+            _wipe_incident_tables(session)
+        _seed_csv_rows(session, templates, stats)
+        _seed_dense_rows(session, templates, stats)
 
     return stats
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Seed incident manager from data/incidents-brasaland.csv. "
+            "Safe by default; --wipe truncates incident tables first."
+        ),
+    )
+    parser.add_argument(
+        "--wipe",
+        action="store_true",
+        help="DESTRUCTIVE: truncate incident + incident_seed_key, then reseed",
+    )
+    args = parser.parse_args(argv)
+
     try:
-        stats = seed_incidents()
+        stats = seed_incidents(wipe=args.wipe)
     except Exception as exc:  # noqa: BLE001
         print(f"[seed-incidents] failed: {exc}", file=sys.stderr)
         return 1
@@ -162,6 +263,7 @@ def main() -> int:
         f"inserted={stats.inserted}, "
         f"skipped_duplicates={stats.skipped_duplicates}, "
         f"invalid={stats.invalid}"
+        + (" (wiped first)" if args.wipe else "")
     )
     return 0
 

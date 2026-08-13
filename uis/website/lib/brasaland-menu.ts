@@ -21,17 +21,19 @@ export interface MenuHero {
 }
 
 export interface MenuLocaleContent {
+  categoriesNavLabel: string;
   hero: MenuHero;
   sections: MenuSectionData[];
 }
 
 export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
   es: {
+    categoriesNavLabel: "Categorías del menú",
     hero: {
-      eyebrow: "Menu mockup para una marca con presencia en dos paises",
+      eyebrow: "Dos paises. Una parrilla.",
       title: "Brasaland",
       description:
-        "Una propuesta de menu para Brasaland basada en el inventario sembrado: carnes a la parrilla, sabores colombianos, mariscos costenos, acompanamientos caseros y bebidas tropicales para Colombia y Florida.",
+        "Del brisket y la picanha al ceviche y el pargo rojo, el menu de Brasaland une el sabor colombiano con la energia de la parrilla en Florida: acompanamientos de la casa, bebidas tropicales y salsas pensadas para la mesa.",
       badges: [
         "Colombia en COP",
         "Florida en USD",
@@ -184,11 +186,12 @@ export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
     ],
   },
   en: {
+    categoriesNavLabel: "Menu categories",
     hero: {
-      eyebrow: "Menu mockup for a two-country brand",
+      eyebrow: "Two countries. One grill.",
       title: "Brasaland",
       description:
-        "A Brasaland menu concept built from the seeded inventory: grilled meats, Colombian comfort flavors, coastal seafood, house sides, and tropical drinks designed to read naturally for both Colombia and Florida.",
+        "From slow-smoked brisket and picanha to coastal ceviche and red snapper, Brasaland's menu brings Colombian comfort and Florida grill energy together—house sides, tropical drinks, and sauces built for the table.",
       badges: [
         "Florida pricing in USD",
         "Colombia pricing in COP",

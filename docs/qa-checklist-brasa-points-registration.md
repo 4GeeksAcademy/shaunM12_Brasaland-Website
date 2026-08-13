@@ -16,8 +16,10 @@
 
 - [ ] Root `.env` configured with `DATABASE_URL` (Postgres)
 - [ ] FastAPI running: `npm run api:dev` → http://127.0.0.1:8000
-- [ ] Public website: `cd uis/website && npm run dev` → http://localhost:3001
-- [ ] Backoffice: `cd uis/backoffice && npm run dev` → http://localhost:3000
+- [ ] Public website: `cd uis/website && npm run dev` → http://localhost:3001  
+      *(Docker Compose instead: website http://localhost:3000)*
+- [ ] Backoffice: `cd uis/backoffice && npm run dev` → http://localhost:3000  
+      *(Docker Compose instead: backoffice http://localhost:3001)*
 - [ ] Schema bootstrapped on API startup (`ensure_registrations_schema()`)
 
 Optional for telemetry checks: browser DevTools → Network → filter `telemetry/events`.

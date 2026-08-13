@@ -11,7 +11,7 @@ interface PickupCartBarProps {
 }
 
 export function PickupCartBar({ language }: PickupCartBarProps): React.JSX.Element | null {
-  const { itemCount } = usePickupCart();
+  const { itemCount, clearCart } = usePickupCart();
   const copy = pickupContent[language];
 
   if (itemCount === 0) {
@@ -27,10 +27,19 @@ export function PickupCartBar({ language }: PickupCartBarProps): React.JSX.Eleme
             ? ` item${itemCount === 1 ? "" : "s"} in demo cart`
             : ` plato${itemCount === 1 ? "" : "s"} en carrito demo`}
         </p>
-        <Link href="/pickup" className="button-primary pickup-cart-bar-cta">
-          {copy.cartBarCheckout}
-          <span aria-hidden="true">→</span>
-        </Link>
+        <div className="pickup-cart-bar-actions">
+          <button
+            type="button"
+            className="button-secondary pickup-cart-bar-clear"
+            onClick={() => clearCart()}
+          >
+            {copy.cartBarClear}
+          </button>
+          <Link href="/pickup" className="button-primary pickup-cart-bar-cta">
+            {copy.cartBarCheckout}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
     </aside>
   );

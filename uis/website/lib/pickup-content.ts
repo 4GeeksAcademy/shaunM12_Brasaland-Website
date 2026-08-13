@@ -7,11 +7,13 @@ export interface PickupContent {
   cartBarLabel: string;
   cartBarEmpty: string;
   cartBarCheckout: string;
+  cartBarClear: string;
   cartTitle: string;
   cartEmptyTitle: string;
   cartEmptyBody: string;
   cartBrowseMenu: string;
   cartRemove: string;
+  cartClear: string;
   cartQuantity: string;
   cartSubtotalNote: string;
   cartProceedCheckout: string;
@@ -44,12 +46,14 @@ export const pickupContent: Record<SupportedLanguage, PickupContent> = {
     cartBarLabel: "Mock pickup cart",
     cartBarEmpty: "Browse the menu to build a demo pickup order.",
     cartBarCheckout: "Review cart",
+    cartBarClear: "Clear cart",
     cartTitle: "Your pickup cart",
     cartEmptyTitle: "Your cart is empty",
     cartEmptyBody:
       "Add items from the menu to try Brasaland's mock pickup flow on this website.",
     cartBrowseMenu: "Browse menu",
     cartRemove: "Remove",
+    cartClear: "Clear cart",
     cartQuantity: "Qty",
     cartSubtotalNote:
       "Demo only — prices are shown for reference. No payment is processed.",
@@ -84,12 +88,14 @@ export const pickupContent: Record<SupportedLanguage, PickupContent> = {
     cartBarLabel: "Carrito pickup demo",
     cartBarEmpty: "Explora el menu para armar un pedido pickup de demostracion.",
     cartBarCheckout: "Ver carrito",
+    cartBarClear: "Vaciar carrito",
     cartTitle: "Tu carrito pickup",
     cartEmptyTitle: "Tu carrito esta vacio",
     cartEmptyBody:
       "Agrega platos del menu para probar el flujo mock de pickup en este sitio.",
     cartBrowseMenu: "Ver menu",
     cartRemove: "Quitar",
+    cartClear: "Vaciar carrito",
     cartQuantity: "Cant.",
     cartSubtotalNote:
       "Solo demo — precios de referencia. No se procesa ningun pago.",

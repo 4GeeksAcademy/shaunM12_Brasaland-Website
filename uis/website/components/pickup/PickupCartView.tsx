@@ -13,7 +13,7 @@ interface PickupCartViewProps {
 }
 
 export function PickupCartView({ language }: PickupCartViewProps): React.JSX.Element {
-  const { items, removeItem, setQuantity } = usePickupCart();
+  const { items, removeItem, setQuantity, clearCart } = usePickupCart();
   const copy = pickupContent[language];
   const localizedItems = useMemo(
     () => localizeCartLines(items, language),
@@ -73,6 +73,9 @@ export function PickupCartView({ language }: PickupCartViewProps): React.JSX.Ele
       </ul>
 
       <div className="pickup-actions">
+        <button type="button" className="button-secondary" onClick={() => clearCart()}>
+          {copy.cartClear}
+        </button>
         <Link href="/menu" className="button-secondary">
           {copy.cartBrowseMenu}
         </Link>

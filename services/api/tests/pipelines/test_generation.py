@@ -25,7 +25,7 @@ def test_build_combined_context_tool_only():
                     "title": "Oven fault",
                     "status": "open",
                     "origin": "branch",
-                    "branch": "miami_doral",
+                    "branch": "miami_beach",
                     "category": "equipment_failure",
                     "description": "Not heating",
                 }
@@ -130,7 +130,7 @@ def test_generate_support_answer_uses_support_prompt(monkeypatch: pytest.MonkeyP
                         "title": "Complaint",
                         "status": "open",
                         "origin": "customer",
-                        "branch": "miami_doral",
+                        "branch": "miami_beach",
                         "category": "customer_complaint",
                         "description": "Slow order",
                     }

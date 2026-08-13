@@ -4,6 +4,7 @@ import {
   getRegistrations,
   summarizeNumbers,
 } from "../app/registration-analytics/registration-core";
+import type { BrasaPointsRegistration } from "../../../src/types/models";
 
 const ALL_COUNTRIES_FILTER = "All" as const;
 
@@ -27,6 +28,7 @@ export interface RegistrationDashboard {
   registrationsByCity: ChartDatum[];
   registrationsByDiscoveryChannel: ChartDatum[];
   dietaryPreferenceSelections: ChartDatum[];
+  favoriteLocationSelections: ChartDatum[];
   cityRegistrationSummary: ChartDatum[];
 }
 
@@ -37,6 +39,22 @@ function toChartData<T extends string>(
   return (Object.entries(source) as Array<[T, number]>)
     .filter(([, value]) => includeZeroValues || value > 0)
     .sort((a, b) => b[1] - a[1])
+    .map(([label, value]) => ({ label, value }));
+}
+
+function countFavoriteLocations(registrations: BrasaPointsRegistration[]): ChartDatum[] {
+  const counts = new Map<string, number>();
+
+  for (const registration of registrations) {
+    const label = registration.favoriteBrasalandLocation?.trim();
+    if (!label) {
+      continue;
+    }
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([label, value]) => ({ label, value }));
 }
 
@@ -92,7 +110,9 @@ export async function buildRegistrationDashboard(options?: {
 
   const registrationReport = buildRegistrationReport(registrations, referenceDate);
 
-  const cityCounts = Object.values(registrationReport.registrationsByCity);
+  const cityCounts = Object.values(registrationReport.registrationsByCity).filter(
+    (count) => count > 0,
+  );
   const citySummary = summarizeNumbers(cityCounts);
 
   return {
@@ -115,11 +135,12 @@ export async function buildRegistrationDashboard(options?: {
     registrationsByCity: toChartData(registrationReport.registrationsByCity),
     registrationsByDiscoveryChannel: toChartData(registrationReport.registrationsByDiscoveryChannel),
     dietaryPreferenceSelections: toChartData(registrationReport.dietaryPreferenceSelections),
+    favoriteLocationSelections: countFavoriteLocations(registrations),
     cityRegistrationSummary: [
-      { label: "City registrations total", value: citySummary.total },
-      { label: "City registrations average", value: citySummary.average },
-      { label: "City registrations min", value: citySummary.minimum },
-      { label: "City registrations max", value: citySummary.maximum },
+      { label: "Cities with signups", value: cityCounts.length },
+      { label: "Average signups per city", value: citySummary.average },
+      { label: "Quietest city", value: citySummary.minimum },
+      { label: "Busiest city", value: citySummary.maximum },
     ],
   };
 }

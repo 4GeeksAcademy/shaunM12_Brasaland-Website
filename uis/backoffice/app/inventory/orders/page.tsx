@@ -50,9 +50,9 @@ export default function OrdersHistoryPage(): React.JSX.Element {
 
   return (
     <InventoryPageShell
-      eyebrow="Brasaland Inventory"
-      title="Order history"
-      description="Read-only log of all inbound deliveries and outbound consumption or waste. Filter by restaurant or view the full chain history."
+      eyebrow="Inventory"
+      title="Order History"
+      description="Read-only log of inbound deliveries and outbound consumption or waste. Filter by restaurant or review the full chain."
     >
       <OrdersHistoryTable
         rows={rows}

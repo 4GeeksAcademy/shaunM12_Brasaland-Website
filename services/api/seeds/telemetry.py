@@ -216,6 +216,235 @@ def _seed_rows(now: datetime) -> list[TelemetryEvent]:
         )
     )
 
+    # Consumption KPI rows (Operations Analytics — daily_consumption_*).
+    for loc in (1, 3, 7, 10, 12):
+        when = now - timedelta(days=(loc % 4) + 1, hours=4)
+        outbound_id += 1
+        country, currency, _ = _meta(loc)
+        rows.append(
+            TelemetryEvent(
+                event_type="outbound_order_created",
+                timestamp=when,
+                service="api",
+                level="info",
+                value=8.0 + loc,
+                tags={
+                    "location_id": loc,
+                    "country": country,
+                    "currency": currency,
+                    "product_id": 7 if loc % 2 else 8,
+                    "product_category": "meat",
+                    "unit": "kg",
+                    "quantity": 8.0 + loc,
+                    "reason": "consumption",
+                    "outbound_order_id": outbound_id,
+                    "created_by": "1",
+                },
+            )
+        )
+
+    rows.extend(_website_public_seed_rows(now))
+    return rows
+
+
+def _website_public_seed_rows(now: datetime) -> list[TelemetryEvent]:
+    """Dense guest website events so /website-analytics looks like real traffic."""
+    rows: list[TelemetryEvent] = []
+    sections = ("hero", "brasa-points", "menu-preview", "locations", "footer")
+    products = ("bandeja-paisa", "picanha-250", "arepa-combo", "churrasco-plate")
+    error_kinds = ("network_error", "timeout", "upstream_5xx")
+
+    def add(
+        event_type: str,
+        hours_ago: float,
+        tags: dict,
+    ) -> None:
+        rows.append(
+            TelemetryEvent(
+                event_type=event_type,
+                timestamp=now - timedelta(hours=hours_ago),
+                service="website",
+                level="info",
+                value=None,
+                tags=tags,
+            )
+        )
+
+    # ~14 days of guest activity with weekday/weekend variation.
+    for day in range(0, 14):
+        hours_back = day * 24 + 2
+        # Weekends (relative to "days ago") get a bit more traffic.
+        is_weekendish = day % 7 in {0, 5, 6}
+        chat_sessions = 14 + (day % 5) + (8 if is_weekendish else 0)
+        section_views = 18 + (day % 6) + (10 if is_weekendish else 0)
+        lang_switches = 3 + (day % 3)
+        cta_clicks = 4 + (day % 4) + (2 if is_weekendish else 0)
+        cart_adds = 6 + (day % 4) + (3 if is_weekendish else 0)
+        checkouts_started = max(2, cart_adds // 2)
+        orders_placed = max(1, checkouts_started - 1 - (day % 3 == 0))
+        abandons = max(0, checkouts_started - orders_placed)
+        reg_starts = 3 + (day % 3)
+        reg_submits = max(1, reg_starts - (day % 2))
+        reg_fails = 1 if day % 4 == 0 else 0
+        chat_errors = 1 if day % 5 == 0 else 0
+
+        for session in range(chat_sessions):
+            lang = "es" if (day + session) % 3 == 0 else "en"
+            opened_at = hours_back + (session * 0.35) % 18
+            add(
+                "chatbot_opened",
+                opened_at,
+                {"page_path": "/", "language": lang},
+            )
+            # 1–3 messages per open.
+            for turn in range(1, 1 + ((session + day) % 3) + 1):
+                add(
+                    "chatbot_message_sent",
+                    opened_at + turn * 0.05,
+                    {
+                        "page_path": "/",
+                        "language": lang,
+                        "message_length": 20 + ((session * 3 + turn * 7) % 40),
+                        "turn_index": turn,
+                    },
+                )
+
+        for view in range(section_views):
+            lang = "es" if (day + view) % 2 == 0 else "en"
+            add(
+                "website_section_viewed",
+                hours_back + 0.2 + (view * 0.2) % 16,
+                {
+                    "page_path": "/",
+                    "language": lang,
+                    "section_id": sections[(day + view) % len(sections)],
+                },
+            )
+
+        for switch in range(lang_switches):
+            from_lang = "en" if switch % 2 == 0 else "es"
+            to_lang = "es" if from_lang == "en" else "en"
+            add(
+                "language_switched",
+                hours_back + 1.1 + switch * 0.4,
+                {
+                    "page_path": "/",
+                    "from_language": from_lang,
+                    "to_language": to_lang,
+                },
+            )
+
+        for click in range(cta_clicks):
+            lang = "es" if click % 2 else "en"
+            add(
+                "brasa_points_cta_clicked",
+                hours_back + 1.5 + click * 0.3,
+                {
+                    "page_path": "/",
+                    "language": lang,
+                    "cta_target": "/register",
+                    "section_id": sections[click % 2],
+                },
+            )
+
+        for add_idx in range(cart_adds):
+            lang = "es" if add_idx % 3 == 0 else "en"
+            add(
+                "pickup_cart_item_added",
+                hours_back + 3 + add_idx * 0.25,
+                {
+                    "page_path": "/menu",
+                    "language": lang,
+                    "product_key": products[(day + add_idx) % len(products)],
+                    "section_index": (add_idx % 3),
+                    "item_index": (add_idx % 4),
+                    "quantity_after": 1 + (add_idx % 3),
+                },
+            )
+
+        for checkout_idx in range(checkouts_started):
+            lang = "en" if checkout_idx % 2 == 0 else "es"
+            item_count = 1 + (checkout_idx % 3)
+            add(
+                "pickup_checkout_started",
+                hours_back + 4 + checkout_idx * 0.35,
+                {
+                    "page_path": "/pickup/checkout",
+                    "language": lang,
+                    "item_count": item_count,
+                    "unit_count": item_count + (checkout_idx % 2),
+                },
+            )
+
+        for abandon_idx in range(abandons):
+            add(
+                "pickup_checkout_abandoned",
+                hours_back + 5 + abandon_idx * 0.4,
+                {
+                    "page_path": "/pickup/checkout",
+                    "language": "en" if abandon_idx % 2 == 0 else "es",
+                    "item_count": 1 + (abandon_idx % 2),
+                    "unit_count": 1 + (abandon_idx % 3),
+                    "fields_completed": ["guest_name", "email"][: 1 + (abandon_idx % 2)],
+                },
+            )
+
+        for order_idx in range(orders_placed):
+            location_id = 1 + ((day + order_idx) % 14)
+            item_count = 1 + (order_idx % 3)
+            add(
+                "pickup_order_placed",
+                hours_back + 6 + order_idx * 0.45,
+                {
+                    "page_path": "/pickup/confirmation",
+                    "language": "en" if order_idx % 2 == 0 else "es",
+                    "order_id": f"demo-order-{1000 + day * 10 + order_idx}",
+                    "location_id": location_id,
+                    "item_count": item_count,
+                    "unit_count": item_count,
+                    "is_demo": True,
+                },
+            )
+
+        for reg_idx in range(reg_starts):
+            lang = "es" if reg_idx % 2 else "en"
+            add(
+                "registration_started",
+                hours_back + 7 + reg_idx * 0.2,
+                {"page_path": "/register", "language": lang},
+            )
+
+        for reg_idx in range(reg_submits):
+            lang = "es" if reg_idx % 2 else "en"
+            add(
+                "registration_submitted",
+                hours_back + 7.2 + reg_idx * 0.2,
+                {"page_path": "/register", "language": lang, "field_count": 9},
+            )
+
+        for fail_idx in range(reg_fails):
+            add(
+                "registration_failed",
+                hours_back + 8 + fail_idx * 0.1,
+                {
+                    "page_path": "/register",
+                    "language": "en",
+                    "failure_kind": "client_validation",
+                    "field_error_count": 1 + (day % 3),
+                },
+            )
+
+        for err_idx in range(chat_errors):
+            add(
+                "chatbot_error",
+                hours_back + 9 + err_idx * 0.1,
+                {
+                    "page_path": "/",
+                    "language": "en",
+                    "error_kind": error_kinds[day % len(error_kinds)],
+                },
+            )
+
     return rows
 
 
@@ -233,14 +462,52 @@ def reset_and_seed_telemetry() -> int:
         return len(rows)
 
 
-def main() -> int:
+def seed_telemetry_if_empty() -> int:
+    """Insert showcase telemetry only when the table has no rows."""
+    engine = get_engine()
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    with Session(engine) as session:
+        ensure_telemetry_schema(session)
+        existing = session.execute(text("SELECT COUNT(*) FROM telemetry_events")).scalar_one()
+        if int(existing) > 0:
+            return 0
+        rows = _seed_rows(now)
+        for row in rows:
+            session.add(row)
+        session.commit()
+        return len(rows)
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Seed telemetry_events. Safe by default; --wipe truncates first.",
+    )
+    parser.add_argument(
+        "--wipe",
+        action="store_true",
+        help="DESTRUCTIVE: truncate telemetry_events, then reseed",
+    )
+    args = parser.parse_args(argv)
+
     try:
-        inserted = reset_and_seed_telemetry()
+        if args.wipe:
+            inserted = reset_and_seed_telemetry()
+            print(f"Telemetry reset complete: inserted {inserted} row(s).")
+        else:
+            inserted = seed_telemetry_if_empty()
+            if inserted == 0:
+                print(
+                    "Telemetry already present — skipped. "
+                    "Re-run with --wipe to truncate and reseed."
+                )
+            else:
+                print(f"Telemetry seeded into empty table: inserted {inserted} row(s).")
     except Exception as exc:  # pragma: no cover - CLI message path
-        print(f"Telemetry reseed failed: {exc}", file=sys.stderr)
+        print(f"Telemetry seed failed: {exc}", file=sys.stderr)
         return 1
 
-    print(f"Telemetry reset complete: inserted {inserted} row(s).")
     return 0
 
 

@@ -1,10 +1,15 @@
 interface BrandLogoProps {
   tagline: string;
+  /** Home uses `#home`; other routes use `/`. */
+  href?: string;
 }
 
-export function BrandLogo({ tagline }: BrandLogoProps): React.JSX.Element {
+export function BrandLogo({
+  tagline,
+  href = "/",
+}: BrandLogoProps): React.JSX.Element {
   return (
-    <a className="flex items-center gap-3" href="#home" aria-label="Brasaland home">
+    <a className="flex items-center gap-3" href={href} aria-label="Brasaland home">
       <svg
         viewBox="0 0 88 88"
         className="h-11 w-11 shrink-0 sm:h-12 sm:w-12"

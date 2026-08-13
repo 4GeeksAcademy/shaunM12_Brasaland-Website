@@ -9,6 +9,7 @@ Proyecto transversal Brasaland del programa **Ingeniería de IA — 4Geeks Acade
 
 Contexto de negocio: [CONTEXT.md](./CONTEXT.md)  
 Protocolo de agentes: [agents.md](./agents.md)  
+Pulido portfolio / demo: [context-32-backoffice-portfolio-polish.md](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)  
 Índice de hitos: [memory-bank/historical-reference/context-index.md](./memory-bank/historical-reference/context-index.md)
 
 ---
@@ -51,13 +52,30 @@ cd uis/website && npm install && npm run dev    # :3001
 
 ---
 
-## Funcionalidades recientes (Context 29–31)
+## Demo showcase (5 minutos)
+
+```bash
+npm run docker:up:core   # o API + UIs por separado
+npm run demo:seed        # seguro: solo rellena si falta datos (no borra inventario/telemetría)
+# npm run demo:seed:wipe  # DESTRUCTIVO: truncar + reseeding — solo si lo pides explícitamente
+```
+
+Recorrido guiado (tabla completa en inglés): [README.md — 5-minute showcase demo](./README.md#5-minute-showcase-demo).
+
+Resumen: sitio (chat / menú / registro) → backoffice **Registration Analytics**, **Website Analytics**, **Operations Analytics** → **Stock Control** → **Support** (chips: incidentes / inventario / política / memoria).
+
+Detalle y justificación: [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md).
+
+---
+
+## Funcionalidades recientes (Context 29–32)
 
 | Context | Entrega |
 | ------- | ------- |
 | **29** | Chatbot invitado en sitio público — `POST /customer/chat/query`, guardrails, 144 filas eval |
 | **30** | Telemetría guest (13 eventos), evals de contrato, dashboard **`/website-analytics`** |
 | **31** | Registro Brasa Points — **`/register`**, Postgres, **`POST/GET /registrations`**, **`/registration-analytics`** en vivo |
+| **32** | Pulido portfolio — cabeceras ops, Stock Control, Knowledge vs Support, RFP, Operations Agent showcase, `demo:seed` seguro |
 
 Demo registro: ver [README.md — Brasa Points registration demo](./README.md#brasa-points-registration-demo-context-31) (inglés).
 
@@ -71,9 +89,11 @@ Checklist QA: [docs/qa-checklist-brasa-points-registration.md](./docs/qa-checkli
 | ---- | ------- |
 | `/registration-analytics` | Analítica Brasa Points (Postgres en vivo) |
 | `/website-analytics` | Embudo telemetría sitio público |
-| `/support` | Agente support — WebSocket |
+| `/operations-analytics` | KPIs ops/inventario (`GET /telemetry/report`) |
+| `/inventory/products` | Stock Control — filtros y chips de atención |
+| `/support` | Operations Agent — WebSocket + ruta showcase |
 | `/rfp` | Workflow RFP + SSE tickets |
-| `/knowledge` | Asistente RAG |
+| `/knowledge` | Base de conocimiento (manuales RAG) |
 
 Lista completa: [uis/backoffice/README.es.md](./uis/backoffice/README.es.md)
 

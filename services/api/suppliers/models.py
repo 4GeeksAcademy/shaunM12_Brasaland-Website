@@ -11,9 +11,11 @@ from .constants import COUNTRY_CURRENCY, VALID_CATEGORIES, VALID_COUNTRIES, VALI
 
 SupplierCategory = Literal[
     "meat",
+    "seafood",
     "vegetables_and_greens",
     "sauces_and_seasonings",
     "beverages",
+    "alcohol",
     "packaging",
     "cleaning_products",
     "dairy",

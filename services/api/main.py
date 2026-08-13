@@ -11,9 +11,10 @@ from fastapi.responses import StreamingResponse
 from auth.dependencies import get_current_user, require_admin
 from auth.routes import router as auth_router
 import config
-from database import get_engine, get_suppliers_table
-from incident_analyzer import analyze_from_bytes, build_results_rows
-from incident_analyzer.store import get_result, save_result
+from database import get_db, get_engine, get_suppliers_table
+from incident_analyzer import analyze_from_bytes_with_records, build_results_rows
+from incident_analyzer.store import get_result, get_valid_records, save_result
+from incidents.import_analysis import import_valid_records
 from incidents.routes import router as incidents_router
 from inventory.routes import router as inventory_router
 from seeds.inventory import ensure_inventory_schema, seed_inventory_if_empty
@@ -37,8 +38,7 @@ from rfp.models import ensure_rfp_schema
 from agent.chat_models import ensure_agent_chat_schema
 from registrations.routes import router as registrations_router
 from registrations.models import ensure_registrations_schema
-from sqlmodel import SQLModel
-from sqlmodel import Session
+from sqlmodel import SQLModel, Session
 
 import inventory.models  # noqa: F401 — register ORM tables with SQLModel metadata
 import incidents.models  # noqa: F401 — register ORM tables with SQLModel metadata
@@ -138,7 +138,9 @@ async def analyze_incidents(file: UploadFile = File(...)) -> dict:
         )
 
     try:
-        result = analyze_from_bytes(payload, source_path=file.filename)
+        result, valid_records = analyze_from_bytes_with_records(
+            payload, source_path=file.filename
+        )
     except ValueError as exc:
         # `analyze_from_bytes` raises only curated, user-safe messages (the raw
         # parser error is logged inside the analyzer, never surfaced here).
@@ -151,8 +153,47 @@ async def analyze_incidents(file: UploadFile = File(...)) -> dict:
             detail="Incorrect format: the file could not be read as a valid CSV.",
         ) from exc
 
-    save_result(result)
+    save_result(result, valid_records)
     return result
+
+
+@app.post("/incidents/analyze/import", dependencies=_protected)
+def import_analyzed_incidents(
+    session: Session = Depends(get_db),
+) -> dict[str, int | str]:
+    """Promote the last analysis valid rows into Incident Command (idempotent)."""
+    result = get_result()
+    records = get_valid_records()
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No analysis available. Upload and analyze a CSV file first.",
+        )
+    if result.get("schemaError"):
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot import: the last upload failed schema validation.",
+        )
+    if not records:
+        raise HTTPException(
+            status_code=400,
+            detail="No valid rows to import from the last analysis.",
+        )
+
+    try:
+        stats = import_valid_records(session, records)
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Unexpected server error while importing incidents.",
+        ) from None
+
+    return {
+        "inserted": stats.inserted,
+        "skipped_duplicates": stats.skipped_duplicates,
+        "failed": stats.failed,
+        "sourcePath": result.get("sourcePath") or "",
+    }
 
 
 @app.get("/incidents/results/export", dependencies=_protected)

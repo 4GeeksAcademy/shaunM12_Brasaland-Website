@@ -30,9 +30,9 @@ export default function OutboundOrderPage(): React.JSX.Element {
 
   return (
     <InventoryPageShell
-      eyebrow="Brasaland Inventory"
-      title="Register outbound order"
-      description="Log consumption or waste. Available stock updates when you change the product or restaurant — the API enforces the limit at the selected site on submit."
+      eyebrow="Inventory"
+      title="Outbound Usage"
+      description="Record kitchen consumption or waste so stock stays accurate at the selected restaurant. The API enforces available quantity on submit."
     >
       {error ? (
         <ErrorState message={error} onRetry={loadProducts} showHomeLink={false} />

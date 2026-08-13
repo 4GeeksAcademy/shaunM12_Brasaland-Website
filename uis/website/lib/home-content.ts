@@ -16,6 +16,7 @@ export interface TranslationDictionary {
   navContact: string;
   navOpenMenu: string;
   navCloseMenu: string;
+  staffLogin: string;
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -94,6 +95,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     navContact: "Contact",
     navOpenMenu: "Open navigation menu",
     navCloseMenu: "Close navigation menu",
+    staffLogin: "Staff login",
     heroEyebrow: "Brasaland Digital",
     heroTitle: "The taste of the grill, in every bite",
     heroSubtitle:
@@ -175,6 +177,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     navContact: "Contacto",
     navOpenMenu: "Abrir menu de navegacion",
     navCloseMenu: "Cerrar menu de navegacion",
+    staffLogin: "Acceso personal",
     heroEyebrow: "Brasaland Digital",
     heroTitle: "El sabor de la parrilla, en cada bocado",
     heroSubtitle:

@@ -2,17 +2,21 @@
 
 import { useEffect, useId, useState } from "react";
 
-import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
-import { pickupContent } from "@/lib/pickup-content";
-
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
+import { StaffLoginLink } from "@/components/site/StaffLoginLink";
+import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
+import { pickupContent } from "@/lib/pickup-content";
+
+export type HeaderLinkMode = "hash" | "absolute";
 
 interface HeaderProps {
   content: TranslationDictionary;
   language: SupportedLanguage;
   onLanguageChange: (language: SupportedLanguage) => void;
+  /** hash = in-page anchors on home; absolute = /#… and /menu off-home. */
+  linkMode?: HeaderLinkMode;
 }
 
 interface NavItem {
@@ -20,21 +24,37 @@ interface NavItem {
   label: string;
 }
 
-function buildNavItems(content: TranslationDictionary, language: SupportedLanguage): NavItem[] {
+function buildNavItems(
+  content: TranslationDictionary,
+  language: SupportedLanguage,
+  linkMode: HeaderLinkMode,
+): NavItem[] {
+  const section = (id: string): string =>
+    linkMode === "hash" ? `#${id}` : `/#${id}`;
+
   return [
-    { href: "#home", label: content.navHome },
-    { href: "#locations", label: content.navLocations },
-    { href: "#menu", label: content.navMenu },
+    { href: section("home"), label: content.navHome },
+    { href: section("locations"), label: content.navLocations },
+    {
+      href: linkMode === "hash" ? "#menu" : "/menu",
+      label: content.navMenu,
+    },
     { href: "/pickup", label: pickupContent[language].navPickup },
-    { href: "#brasa-points", label: content.navBrasaPoints },
-    { href: "#contact", label: content.navContact },
+    { href: section("brasa-points"), label: content.navBrasaPoints },
+    { href: section("contact"), label: content.navContact },
   ];
 }
 
-export function Header({ content, language, onLanguageChange }: HeaderProps): React.JSX.Element {
+export function Header({
+  content,
+  language,
+  onLanguageChange,
+  linkMode = "hash",
+}: HeaderProps): React.JSX.Element {
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileNavId = useId();
-  const navItems = buildNavItems(content, language);
+  const navItems = buildNavItems(content, language, linkMode);
+  const brandHref = linkMode === "hash" ? "#home" : "/";
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -77,7 +97,7 @@ export function Header({ content, language, onLanguageChange }: HeaderProps): Re
   return (
     <header className="site-header" role="banner">
       <div className="site-container site-header-bar">
-        <BrandLogo tagline={content.brandTagline} />
+        <BrandLogo tagline={content.brandTagline} href={brandHref} />
 
         <nav className="site-nav-desktop" aria-label={content.navPrimary}>
           <ul className="site-nav-list">
@@ -92,6 +112,10 @@ export function Header({ content, language, onLanguageChange }: HeaderProps): Re
         </nav>
 
         <div className="site-header-actions">
+          <StaffLoginLink
+            className="site-staff-login site-staff-login-desktop"
+            label={content.staffLogin}
+          />
           <LanguageSwitcher
             language={language}
             onLanguageChange={onLanguageChange}
@@ -134,6 +158,13 @@ export function Header({ content, language, onLanguageChange }: HeaderProps): Re
               </a>
             </li>
           ))}
+          <li>
+            <StaffLoginLink
+              className="site-mobile-nav-link"
+              label={content.staffLogin}
+              onClick={closeMenu}
+            />
+          </li>
         </ul>
       </nav>
     </header>

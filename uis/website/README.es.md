@@ -2,7 +2,7 @@
 
 Sitio corporativo público (Next.js + TypeScript): home, registro Brasa Points, pickup simulado, menú, chatbot invitado y telemetría analítica.
 
-> Visión general: [../../README.es.md](../../README.es.md) · Inglés: [README.md](./README.md)
+> Visión general: [../../README.es.md](../../README.es.md) · Inglés: [README.md](./README.md) · Pulido portfolio (shell cruzado): [../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)
 
 ## Rutas
 
@@ -10,11 +10,28 @@ Sitio corporativo público (Next.js + TypeScript): home, registro Brasa Points, 
 | ---- | ----------- |
 | `/` | Home corporativa (EN/ES, CTAs Brasa Points → `/register`) |
 | `/register` | Registro Brasa Points — `POST` en vivo vía proxy API |
-| `/menu` | Catálogo + carrito pickup simulado |
+| `/menu` | Catálogo + carrito pickup simulado (sidebar de categorías) |
 | `/pickup/*` | Flujo checkout pickup (mock) |
 | `/application.html` | Redirección legacy → `/register` |
 
-Widget de chat invitado en home, menú, pickup y registro.
+Widget de chat invitado en home, menú, pickup y registro (montado una vez en `SiteShell`).
+
+## Shell e idioma
+
+| Pieza | Rol |
+| ----- | --- |
+| `LanguageProvider` / `lib/language.ts` | Idioma compartido (`brasaland_lang`, default `en`) |
+| `SiteShell` | Skip link, header según variante, chat una sola vez |
+| Header completo | Home / menú / pickup |
+| `RegisterHeader` | Registro mínimo (marca + volver) |
+| Staff login | Enlace al backoffice `/login` |
+
+## Puertos
+
+| Modo | Website | Backoffice |
+| ---- | ------- | ---------- |
+| `npm run dev` local | `:3001` | `:3000` |
+| Docker Compose | `:3000` | `:3001` |
 
 ## Registro Brasa Points
 
