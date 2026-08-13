@@ -298,7 +298,7 @@ def test_invoke_show_all_incidents_skips_retrieve(monkeypatch: pytest.MonkeyPatc
             "ok": True,
             "http_status": 200,
             "filters": {},
-            "rows": [{"id": 1, "title": "Test", "status": "open", "branch": "miami_doral"}],
+            "rows": [{"id": 1, "title": "Test", "status": "open", "branch": "miami_beach"}],
             "error": None,
             "reason": None,
         },
@@ -382,7 +382,7 @@ def test_invoke_incident_with_rows_generates(monkeypatch: pytest.MonkeyPatch):
         "description": "Main oven not heating",
         "status": "open",
         "origin": "branch",
-        "branch": "miami_doral",
+        "branch": "miami_beach",
         "category": "equipment_failure",
     }
     monkeypatch.setattr(
@@ -428,7 +428,7 @@ def test_invoke_both_path_uses_generate_support_answer(monkeypatch: pytest.Monke
         "description": "Late shipment",
         "status": "open",
         "origin": "branch",
-        "branch": "miami_doral",
+        "branch": "miami_beach",
         "category": "delivery_issue",
     }
     chunks = [

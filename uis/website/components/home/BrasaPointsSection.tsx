@@ -1,10 +1,28 @@
-import type { TranslationDictionary } from "@/lib/home-content";
+"use client";
+
+import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
+import { currentPagePath, track } from "@/lib/telemetry";
+
+const REGISTER_CTA_TARGET = "/register";
 
 interface BrasaPointsSectionProps {
   content: TranslationDictionary;
+  language: SupportedLanguage;
 }
 
-export function BrasaPointsSection({ content }: BrasaPointsSectionProps): React.JSX.Element {
+export function BrasaPointsSection({
+  content,
+  language,
+}: BrasaPointsSectionProps): React.JSX.Element {
+  function handleCtaClick(): void {
+    track("brasa_points_cta_clicked", {
+      page_path: currentPagePath(),
+      language,
+      cta_target: REGISTER_CTA_TARGET,
+      section_id: "brasa-points",
+    });
+  }
+
   return (
     <section
       id="brasa-points"
@@ -20,7 +38,11 @@ export function BrasaPointsSection({ content }: BrasaPointsSectionProps): React.
           <p className="mt-4 text-xl font-bold text-[var(--text)]">
             {content.pointsSubtitle}
           </p>
-          <a href="/application.html" className="button-primary mt-7">
+          <a
+            href={REGISTER_CTA_TARGET}
+            className="button-primary mt-7"
+            onClick={handleCtaClick}
+          >
             {content.pointsCta}
             <span aria-hidden="true">→</span>
           </a>

@@ -27,6 +27,27 @@ def test_load_event_schemas_has_wave_1_inventory_events():
     assert "ingredient_price_variance_detected" in inventory
 
 
+def test_load_event_schemas_has_website_public_events():
+    load_event_schemas.cache_clear()
+    schemas = load_event_schemas()
+    website = schemas["domains"]["website_public"]["events"]
+    assert website == [
+        "chatbot_opened",
+        "chatbot_message_sent",
+        "chatbot_error",
+        "pickup_cart_item_added",
+        "pickup_checkout_started",
+        "pickup_checkout_abandoned",
+        "pickup_order_placed",
+        "brasa_points_cta_clicked",
+        "language_switched",
+        "website_section_viewed",
+        "registration_started",
+        "registration_submitted",
+        "registration_failed",
+    ]
+
+
 def test_currency_for_location():
     assert currency_for_location(1) == "COP"
     assert currency_for_location(9) == "COP"

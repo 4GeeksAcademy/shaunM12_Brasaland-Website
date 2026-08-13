@@ -1,3 +1,5 @@
+import { AddToCartButton } from "@/components/pickup/AddToCartButton";
+import { MenuCategorySidebar } from "@/components/menu/MenuCategorySidebar";
 import type { SupportedLanguage } from "@/lib/home-content";
 import {
   brasalandMenu,
@@ -27,42 +29,45 @@ export function MenuCatalog({ language }: MenuCatalogProps): React.JSX.Element {
         </ul>
       </header>
 
-      <nav className="menu-category-nav" aria-label={language === "en" ? "Menu categories" : "Categorias del menu"}>
-        <ul className="menu-category-nav-list">
-          {menu.sections.map((section) => (
-            <li key={section.id}>
-              <a className="menu-category-pill" href={`#${section.id}`}>
-                {section.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="menu-catalog-layout">
+        <MenuCategorySidebar
+          label={menu.categoriesNavLabel}
+          sections={menu.sections}
+        />
 
-      <div className="menu-sections">
-        {menu.sections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="menu-section-block"
-            aria-labelledby={`${section.id}-heading`}
-          >
-            <h2 id={`${section.id}-heading`} className="menu-section-title brand-display uppercase">
-              {section.title}
-            </h2>
-            <ul className="menu-item-list">
-              {section.items.map((item) => (
-                <li key={item.name} className="menu-item-row">
-                  <div className="menu-item-copy">
-                    <h3 className="menu-item-name">{item.name}</h3>
-                    <p className="menu-item-description">{item.description}</p>
-                  </div>
-                  <p className="menu-item-price">{getMenuPrice(item, language)}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <div className="menu-sections">
+          {menu.sections.map((section, sectionIndex) => (
+            <section
+              key={section.id}
+              id={section.id}
+              className="menu-section-block"
+              aria-labelledby={`${section.id}-heading`}
+            >
+              <h2 id={`${section.id}-heading`} className="menu-section-title brand-display uppercase">
+                {section.title}
+              </h2>
+              <ul className="menu-item-list">
+                {section.items.map((item, itemIndex) => (
+                  <li key={item.name} className="menu-item-row">
+                    <div className="menu-item-copy">
+                      <h3 className="menu-item-name">{item.name}</h3>
+                      <p className="menu-item-description">{item.description}</p>
+                    </div>
+                    <div className="menu-item-meta">
+                      <p className="menu-item-price">{getMenuPrice(item, language)}</p>
+                      <AddToCartButton
+                        sectionIndex={sectionIndex}
+                        itemIndex={itemIndex}
+                        item={item}
+                        language={language}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );

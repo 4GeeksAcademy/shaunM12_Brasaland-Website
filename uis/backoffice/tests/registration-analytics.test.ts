@@ -1,10 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_REGISTRATIONS } from "@/app/registration-analytics/registration-core/sample-data";
 import {
   buildRegistrationDashboard,
   REGISTRATION_COUNTRY_OPTIONS,
-} from "../lib/registration-analytics";
+} from "@/lib/registration-analytics";
+
+vi.mock("@/app/registration-analytics/registration-core/data-source", () => ({
+  getRegistrations: vi.fn(async () => SAMPLE_REGISTRATIONS),
+}));
 
 describe("registration analytics dashboard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("builds deterministic registration totals for all countries", async () => {
     const report = await buildRegistrationDashboard({
       country: "",
@@ -34,7 +44,7 @@ describe("registration analytics dashboard", () => {
     ]);
   });
 
-  it("summarizes ages and city registration counts", async () => {
+  it("summarizes ages, favorite locations, and city signup snapshot", async () => {
     const report = await buildRegistrationDashboard({
       country: "",
       referenceDate: "2026-04-23",
@@ -42,7 +52,15 @@ describe("registration analytics dashboard", () => {
 
     expect(report.ageAverage).toBeGreaterThan(0);
     expect(report.ageMinimum).toBeLessThanOrEqual(report.ageMaximum);
-    expect(report.cityRegistrationSummary).toHaveLength(4);
+    expect(report.favoriteLocationSelections.length).toBeGreaterThan(0);
+    expect(report.favoriteLocationSelections.every((row) => row.value > 0)).toBe(true);
+    expect(report.cityRegistrationSummary).toEqual([
+      { label: "Cities with signups", value: expect.any(Number) },
+      { label: "Average signups per city", value: expect.any(Number) },
+      { label: "Quietest city", value: expect.any(Number) },
+      { label: "Busiest city", value: expect.any(Number) },
+    ]);
+    expect(report.cityRegistrationSummary[0]?.value).toBeGreaterThan(0);
   });
 
   it("falls back to defaults for unknown filters and invalid dates", async () => {
@@ -51,8 +69,18 @@ describe("registration analytics dashboard", () => {
       referenceDate: "invalid-date",
     });
 
+    const today = new Date().toISOString().slice(0, 10);
+
     expect(report.countryFilter).toBe("All");
-    expect(report.referenceDate).toBe("2026-04-23");
+    expect(report.referenceDate).toBe(today);
+  });
+
+  it("defaults the reference date to today when omitted", async () => {
+    const report = await buildRegistrationDashboard({
+      country: "",
+    });
+
+    expect(report.referenceDate).toBe(new Date().toISOString().slice(0, 10));
   });
 
   it("exports the expected country options", () => {

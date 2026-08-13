@@ -1,0 +1,29 @@
+---
+description: Never wipe/reseed inventory or telemetry unless the user explicitly requests a destructive wipe.
+alwaysApply: true
+---
+
+# No destructive DB seed wipes
+
+Do **not** truncate, reset, or wipe inventory / telemetry / production-like Postgres data unless the developer **explicitly** asks to wipe and reseed (e.g. “wipe and reseed”, “run demo:seed:wipe”, “truncate inventory”).
+
+## Allowed without wipe wording
+
+- `npm run demo:seed` (safe fill — skips existing inventory/telemetry)
+- `cd services/api && uv run python -m seeds.registrations` (idempotent inserts)
+- `seed_inventory_if_empty` / `seed_telemetry_if_empty` paths
+
+## Forbidden unless user explicitly requests wipe
+
+- `npm run demo:seed:wipe`
+- `npm run api:inventory-seed` (passes `--wipe`)
+- `npm run api:telemetry-seed` (passes `--wipe`)
+- `npm run api:incidents-seed` (passes `--wipe`)
+- `python -m seeds.demo --wipe`
+- `python -m seeds.inventory --wipe`
+- `python -m seeds.telemetry --wipe`
+- `python -m seeds.incidents --wipe`
+- `reset_and_seed_inventory()` / `reset_and_seed_telemetry()` / `TRUNCATE` on those tables
+- Setting `DEMO_SEED_WIPE=1`
+
+If a task seems to need a wipe, **ask first** and wait for confirmation. Prefer documenting that dashboards need seed data over destroying live catalogue/stock history.

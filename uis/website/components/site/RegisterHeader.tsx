@@ -1,30 +1,32 @@
+"use client";
+
 import Link from "next/link";
 
-import type { TranslationDictionary } from "@/lib/home-content";
-import type { SupportedLanguage } from "@/lib/home-content";
-
+import { BrandLogo } from "@/components/home/BrandLogo";
 import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import { ThemeToggle } from "@/components/home/ThemeToggle";
+import { StaffLoginLink } from "@/components/site/StaffLoginLink";
+import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
 
-interface MenuPageHeaderProps {
+interface RegisterHeaderProps {
   content: TranslationDictionary;
   language: SupportedLanguage;
   onLanguageChange: (language: SupportedLanguage) => void;
 }
 
-export function MenuPageHeader({
+/** Minimal chrome for /register — brand + language/theme, no full marketing nav. */
+export function RegisterHeader({
   content,
   language,
   onLanguageChange,
-}: MenuPageHeaderProps): React.JSX.Element {
+}: RegisterHeaderProps): React.JSX.Element {
   return (
     <header className="site-header" role="banner">
       <div className="site-container site-header-bar">
-        <Link href="/" className="menu-page-brand brand-display text-3xl tracking-wide sm:text-4xl">
-          Brasaland
-        </Link>
+        <BrandLogo tagline={content.brandTagline} href="/" />
 
         <div className="site-header-actions">
+          <StaffLoginLink className="site-staff-login" label={content.staffLogin} />
           <LanguageSwitcher
             language={language}
             onLanguageChange={onLanguageChange}

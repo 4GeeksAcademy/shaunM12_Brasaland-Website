@@ -187,10 +187,11 @@ export default function Page(): React.JSX.Element {
         <header className="bo-header text-[color:var(--bo-accent)] shadow-2xl shadow-[color:var(--bo-shadow)]">
           <p className="text-sm uppercase tracking-wider">Brasaland Digital</p>
           <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">
-            Executive Assistant Talent Pipeline
+            Candidate Tracker
           </h1>
           <p className="mt-2 text-sm text-[color:var(--bo-heading)]">
-            Milestone 3 tracker UI powered by milestone 2 shared business logic.
+            Review applicants, update hiring status, and move Executive Assistant
+            candidates through the pipeline.
           </p>
         </header>
 

@@ -3,39 +3,38 @@
 [![4Geeks Academy](https://img.shields.io/badge/4Geeks-Academy-blue)](https://4geeksacademy.com)
 [![AI Engineering](https://img.shields.io/badge/track-AI%20Engineering-green)](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia)
 
-Proyecto transversal Brasaland del programa **Ingeniería de IA — 4Geeks Academy**: backend FastAPI, sitio y backoffice Next.js, utilidades TypeScript compartidas, pipelines de datos y tooling de agentes.
+Proyecto transversal Brasaland del programa **Ingeniería de IA — 4Geeks Academy**: backend FastAPI, sitio público y backoffice Next.js, utilidades TypeScript compartidas, pipelines de datos, RAG, agentes LangGraph, MCP, telemetría, chat invitado, registro Brasa Points y transports en tiempo real (SSE + WebSocket).
 
 > Instrucciones en inglés: [README.md](./README.md)
 
----
-
-## Propósito
-
-Construir entregables del escenario Brasaland a lo largo de los hitos del curso (Web, Programación, Backend, Telemetría, RAG, Agentes, Workflows, Tiempo real).
-
 Contexto de negocio: [CONTEXT.md](./CONTEXT.md)  
-Protocolo de agentes (Cursor/IA): [agents.md](./agents.md)  
-Especificación hito 1 (sitio web + Brasa Points): [context-1-milestone-1.md](./memory-bank/historical-reference/context-1-milestone-1.md)  
-Todas las especificaciones por hito: [memory-bank/historical-reference/context-index.md](./memory-bank/historical-reference/context-index.md)
+Protocolo de agentes: [agents.md](./agents.md)  
+Pulido portfolio / demo: [context-32-backoffice-portfolio-polish.md](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)  
+Índice de hitos: [memory-bank/historical-reference/context-index.md](./memory-bank/historical-reference/context-index.md)
 
 ---
 
 ## Mapa del repositorio
 
 ```text
-├── services/api/     Backend FastAPI (auth, inventario, incidentes, telemetría, reporting)
-├── uis/              Apps Next.js (website + backoffice)
-├── src/              Utilidades TypeScript compartidas (Milestone 2)
-├── scripts/          CLIs, export nocturno, helpers de datos
-├── data/             Datasets, transforms del pipeline, artefactos raw/eval
-├── docs/             Arquitectura y diseños
-├── agents/           Patrones y tools de agentes
-├── skills/           Skills reutilizables
-├── packages/shared/  Validación Python compartida
-└── memory-bank/      Notas de trabajo y contextos históricos
+├── services/api/       FastAPI — auth, inventario, incidentes, RFP, telemetría, RAG, agentes, registros
+├── uis/website/        Sitio público — /register, pickup mock, chat invitado, telemetría
+├── uis/backoffice/     Ops interno — inventario, reporting, knowledge, support, analytics
+├── src/                Lógica TypeScript compartida (validaciones Brasa Points)
+├── mcps/               Servidor MCP OAuth (incidentes + inventario)
+├── data/               Datasets, evals, checkpoints (parcialmente gitignored)
+├── docs/               RAG, pipelines, telemetría, forecasting
+└── memory-bank/        Especificaciones por contexto/hito
 ```
 
-El detalle vive en los README listados abajo (API, UIs, scripts).
+| README | Alcance |
+| ------ | ------- |
+| [services/api/README.md](./services/api/README.md) | API, env, endpoints, Celery, tests |
+| [uis/website/README.es.md](./uis/website/README.es.md) | Sitio público |
+| [uis/backoffice/README.es.md](./uis/backoffice/README.es.md) | Backoffice |
+| [src/README.md](./src/README.md) | Validaciones y transforms compartidos |
+| [docs/telemetry/README.md](./docs/telemetry/README.md) | Telemetría guest + evals |
+| [scripts/README.es.md](./scripts/README.es.md) | Export nocturno, CLIs |
 
 ---
 
@@ -43,72 +42,71 @@ El detalle vive en los README listados abajo (API, UIs, scripts).
 
 ```bash
 npm install
-cp .env.example .env   # define JWT_SECRET_KEY y demás secretos
-
-npm run api:install
-npm run api:dev
-
-# Backoffice (otra terminal)
-cd uis/backoffice && npm install && npm run dev
+cp .env.example .env
+npm run api:install && npm run api:dev          # :8000
+cd uis/backoffice && npm install && npm run dev # :3000
+cd uis/website && npm install && npm run dev    # :3001
 ```
 
-Sitio público: `cd uis/website && npm install && npm run dev`  
-Docker Compose: ver `docker-compose.yml` (`backend`, `ui`, `nightly-worker`, `redis`, `celery-worker`, `flower`).
+**Puertos en Docker Compose (`ui`):** sitio **3000**, backoffice **3001** (invertidos respecto al dev local anterior).
 
-### Worker Celery (DEV-55)
+---
 
-Las ejecuciones manuales del pipeline se encolan en Redis y las procesa un worker Celery **aparte** (no dentro de FastAPI). Decisiones: [context-18](./memory-bank/historical-reference/context-18-message-queues-async-tasks.md). Detalle operativo: [services/api/README.md](./services/api/README.md#celery-worker-dev-55).
+## Demo showcase (5 minutos)
 
 ```bash
-# Broker Redis (Compose)
-docker compose up -d redis
-
-# Worker (otra terminal; desde services/api)
-cd services/api && uv run celery -A celery_app worker --loglevel=info
-
-# Opcional: Flower → http://127.0.0.1:5555
-docker compose up -d flower
-
-# Parar el worker: Ctrl+C en esa terminal (o detener el servicio celery-worker en Compose)
+npm run docker:up:core   # o API + UIs por separado
+npm run demo:seed        # seguro: solo rellena si falta datos (no borra inventario/telemetría)
+# npm run demo:seed:wipe  # DESTRUCTIVO: truncar + reseeding — solo si lo pides explícitamente
 ```
 
-Define `REDIS_URL` en `.env` (ver `.env.example`). El export nocturno sigue siendo otro proceso (`nightly-worker`) — no lo mezcles con Celery.
+Recorrido guiado (tabla completa en inglés): [README.md — 5-minute showcase demo](./README.md#5-minute-showcase-demo).
+
+Resumen: sitio (chat / menú / registro) → backoffice **Registration Analytics**, **Website Analytics**, **Operations Analytics** → **Stock Control** → **Support** (chips: incidentes / inventario / política / memoria).
+
+Detalle y justificación: [context-32](./memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md).
 
 ---
 
-## Mapa de documentación
+## Funcionalidades recientes (Context 29–32)
 
-| Área | README | Contenido |
-| ---- | ------ | --------- |
-| API | [services/api/README.md](./services/api/README.md) | Setup, env, auth, seeds, endpoints, Celery, tests |
-| Sitio público | [uis/website/README.md](./uis/website/README.md) | Sitio corporativo Next.js |
-| Backoffice | [uis/backoffice/README.md](./uis/backoffice/README.md) | UI de operaciones, proxies, env |
-| Scripts | [scripts/README.md](./scripts/README.md) | Analizador, export/scheduler nocturno; Celery ≠ nightly |
+| Context | Entrega |
+| ------- | ------- |
+| **29** | Chatbot invitado en sitio público — `POST /customer/chat/query`, guardrails, 144 filas eval |
+| **30** | Telemetría guest (13 eventos), evals de contrato, dashboard **`/website-analytics`** |
+| **31** | Registro Brasa Points — **`/register`**, Postgres, **`POST/GET /registrations`**, **`/registration-analytics`** en vivo |
+| **32** | Pulido portfolio — cabeceras ops, Stock Control, Knowledge vs Support, RFP, Operations Agent showcase, `demo:seed` seguro |
 
-Diseños (sin README de carpeta — abre los archivos):
+Demo registro: ver [README.md — Brasa Points registration demo](./README.md#brasa-points-registration-demo-context-31) (inglés).
 
-- [docs/pipelines/PIPELINE_DESIGN.md](./docs/pipelines/PIPELINE_DESIGN.md)
-- [docs/telemetry/telemetry-plan.md](./docs/telemetry/telemetry-plan.md)
-- [docs/forecasting/README.md](./docs/forecasting/README.md) — pronóstico de ventas (`scikit-learn`, Jupyter); métricas en holdout: MSE, **MAPE**, PSI, Gini, K2; [context-19](./memory-bank/historical-reference/context-19-sales-forecasting-regression.md)
-- [memory-bank/historical-reference/context-index.md](./memory-bank/historical-reference/context-index.md)
-
-TypeScript compartido (`src/`): `npm run typecheck`, `npm test`, `npm run demo`.  
-Servidores auxiliares en raíz: `npm run serve` / `serve:src` / `serve:stop` (ver `package.json`).  
-`agents/` y `skills/` son scaffolding del curso; úsalos cuando llegues a esos hitos.
+Checklist QA: [docs/qa-checklist-brasa-points-registration.md](./docs/qa-checklist-brasa-points-registration.md)
 
 ---
 
-## Hitos (referencia)
+## Rutas backoffice destacadas
 
-| Hito | Enfoque | Entregables típicos |
-| ---- | ------- | ------------------- |
-| 0 | Prework | Entorno |
-| 1 | Web | Sitio corporativo |
-| 2 | Programación | Lógica en `src/` |
-| 3–4 | UI / Next.js | Apps en `uis/` |
-| 5 | Backend | API en `services/api/` |
-| 6 | Telemetría / pipeline | Telemetría, reporting, Prefect |
-| 7–10 | RAG, agentes, workflows, tiempo real | Agentes, skills, automatización |
+| Ruta | Función |
+| ---- | ------- |
+| `/registration-analytics` | Analítica Brasa Points (Postgres en vivo) |
+| `/website-analytics` | Embudo telemetría sitio público |
+| `/operations-analytics` | KPIs ops/inventario (`GET /telemetry/report`) |
+| `/inventory/products` | Stock Control — filtros y chips de atención |
+| `/support` | Operations Agent — WebSocket + ruta showcase |
+| `/rfp` | Workflow RFP + SSE tickets |
+| `/knowledge` | Base de conocimiento (manuales RAG) |
+
+Lista completa: [uis/backoffice/README.es.md](./uis/backoffice/README.es.md)
+
+---
+
+## Tests
+
+```bash
+npm run typecheck && npm test                    # src/ compartido
+npm run api:test                                 # API completa
+cd uis/website && npm run test                   # sitio + registro + telemetría
+cd uis/backoffice && npm test                    # backoffice
+```
 
 ---
 
@@ -116,10 +114,3 @@ Servidores auxiliares en raíz: `npm run serve` / `serve:src` / `serve:stop` (ve
 
 - [4Geeks Academy — Ingeniería de IA](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia)
 - [Cómo empezar un proyecto de código](https://4geeks.com/lesson/how-to-start-a-project)
-
----
-
-## Contribuidores
-
-Plantilla del programa de Ingeniería de IA de 4Geeks Academy ([@marcogonzalo](https://www.linkedin.com/in/marcogonzalo), [@alezanchezr](https://x.com/alesanchezr) y colaboradores).  
-[Curso de Ingeniería de IA](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia) · [GitHub](https://github.com/4geeksacademy)

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Source_Sans_3 } from "next/font/google";
 
+import { LanguageProvider } from "@/context/LanguageProvider";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { PickupCartProvider } from "@/context/PickupCartProvider";
 
 import "./globals.css";
 
@@ -59,13 +61,17 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className={`${displayFont.variable} ${bodyFont.variable} brand-body antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
-        <ThemeProvider>{children}</ThemeProvider>
+      </head>
+      <body className={`${displayFont.variable} ${bodyFont.variable} brand-body antialiased`}>
+        <ThemeProvider>
+          <LanguageProvider>
+            <PickupCartProvider>{children}</PickupCartProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

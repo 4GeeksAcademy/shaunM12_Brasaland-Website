@@ -12,6 +12,26 @@ export const INVENTORY_PREFILL_PARAMS = {
   locationId: "locationId",
 } as const;
 
+export function parseInventoryLocationId(
+  raw: string | null | undefined,
+  fallback = 1,
+): number {
+  if (raw == null || raw.trim() === "") {
+    return fallback;
+  }
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 14) {
+    return fallback;
+  }
+  return parsed;
+}
+
+export function buildInventoryProductsPageHref(locationId: number): string {
+  const params = new URLSearchParams();
+  params.set(INVENTORY_PREFILL_PARAMS.locationId, String(locationId));
+  return `/inventory/products?${params.toString()}`;
+}
+
 export interface InventoryPrefill {
   productId: string | null;
   locationId: string | null;

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -25,6 +26,37 @@ function formatMoney(value: number, currency: string): string {
 
 function formatRatio(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
+}
+
+function formatRunStatus(status: string | undefined): string {
+  if (!status) {
+    return "No runs yet";
+  }
+  if (status === "success" || status === "completed") {
+    return "Succeeded";
+  }
+  if (status === "running" || status === "pending") {
+    return "Running";
+  }
+  if (status === "failed" || status === "error") {
+    return "Failed";
+  }
+  return status;
+}
+
+function formatRunWhen(run: PipelineRunLatest | null): string {
+  if (!run?.end_time && !run?.start_time) {
+    return "—";
+  }
+  const raw = run.end_time ?? run.start_time;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    return raw;
+  }
+  return parsed.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 export default function ReportingPage(): React.JSX.Element {
@@ -81,13 +113,8 @@ export default function ReportingPage(): React.JSX.Element {
     setMessage("");
     setError("");
     try {
-      const accepted = await triggerPipelineRun();
-      setMessage(
-        accepted.message
-          ? `${accepted.message} (task_id: ${accepted.task_id})`
-          : `Pipeline enqueued (task_id: ${accepted.task_id}).`,
-      );
-      // Poll a few times for completion without blocking the UI forever.
+      await triggerPipelineRun();
+      setMessage("Weekly KPI refresh queued. Updating status…");
       for (let attempt = 0; attempt < 8; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 1500));
         const run = await fetchLatestPipelineRun();
@@ -97,6 +124,7 @@ export default function ReportingPage(): React.JSX.Element {
         }
       }
       await load(weekStart || undefined);
+      setMessage("Weekly KPIs refreshed.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -106,18 +134,24 @@ export default function ReportingPage(): React.JSX.Element {
 
   return (
     <main className="bo-page">
-      <div className="bo-container space-y-6">
+      <div className="mx-auto max-w-6xl space-y-6">
         <header className="bo-header">
-          <p className="bo-eyebrow">
-            Brasaland Reporting
-          </p>
-          <h1 className="mt-2 bo-title">
-            Weekly location performance
-          </h1>
+          <p className="bo-eyebrow">Reporting</p>
+          <h1 className="mt-2 bo-title">Weekly Performance</h1>
           <p className="mt-2 max-w-3xl text-sm bo-muted">
-            Purchase cost, waste cost, waste ratio, stockouts, and price alerts by
-            restaurant for Mariana and Felipe. Only locations with activity that week
-            appear (sparse). COP and USD stay separate — no FX conversion.
+            Purchase cost, waste, stockouts, and price alerts by restaurant for each
+            ISO week. Only restaurants with activity that week appear. COP and USD stay
+            separate.
+          </p>
+          <p className="mt-3 text-sm text-[color:var(--bo-fg-secondary)]">
+            For daily kitchen events, see{" "}
+            <Link
+              href="/operations-analytics"
+              className="underline underline-offset-2"
+            >
+              Operations
+            </Link>
+            .
           </p>
         </header>
 
@@ -125,7 +159,7 @@ export default function ReportingPage(): React.JSX.Element {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <label className="flex flex-col gap-1 text-sm">
               <span className="uppercase tracking-[0.1em] text-[color:var(--bo-accent-muted)]/80">
-                ISO week (Monday UTC)
+                Week starting (Monday UTC)
               </span>
               <select
                 className="rounded-lg border border-[color:var(--bo-card-border)] bg-[color:var(--bo-card)] px-3 py-2 text-[color:var(--bo-fg)]"
@@ -155,20 +189,21 @@ export default function ReportingPage(): React.JSX.Element {
               disabled={running}
               className="bo-btn-secondary disabled:cursor-not-allowed"
             >
-              {running ? "Running…" : "Run pipeline"}
+              {running ? "Refreshing…" : "Refresh weekly KPIs"}
             </button>
           </div>
 
           <div className="mt-4 grid gap-2 text-sm bo-muted md:grid-cols-2">
             <p>
-              <span className="text-[color:var(--bo-accent-muted)]/80">Last run status:</span>{" "}
-              {latestRun ? latestRun.status : "none yet"}
+              <span className="text-[color:var(--bo-accent-muted)]/80">Last refresh:</span>{" "}
+              {formatRunStatus(latestRun?.status)}
+              {latestRun ? ` · ${formatRunWhen(latestRun)}` : ""}
             </p>
             <p>
-              <span className="text-[color:var(--bo-accent-muted)]/80">Extracted / loaded / skipped cost:</span>{" "}
+              <span className="text-[color:var(--bo-accent-muted)]/80">Pipeline:</span>{" "}
               {latestRun
-                ? `${latestRun.records_extracted} / ${latestRun.records_loaded} / ${latestRun.records_skipped_missing_cost}`
-                : "—"}
+                ? `${latestRun.records_extracted} extracted · ${latestRun.records_loaded} loaded · ${latestRun.records_skipped_missing_cost} skipped (missing cost)`
+                : "Run a refresh after telemetry exists."}
             </p>
           </div>
           {message ? (
@@ -183,23 +218,39 @@ export default function ReportingPage(): React.JSX.Element {
           {loading ? (
             <p className="p-6 text-sm bo-muted">Loading weekly KPIs…</p>
           ) : rows.length === 0 ? (
-            <p className="p-6 text-sm bo-muted">
-              No locations with activity for this week. Run the pipeline after telemetry
-              events exist, or pick another ISO week.
-            </p>
+            <div className="space-y-3 p-6 text-sm bo-muted">
+              <p>
+                No restaurants with activity for this week. That is expected when the
+                week is quiet — only locations with telemetry appear.
+              </p>
+              <p>
+                {weekOptions.length === 0
+                  ? "Refresh weekly KPIs after ops telemetry exists, or seed telemetry and try again."
+                  : "Pick another week, or refresh weekly KPIs if new events were captured."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  void handleRunPipeline();
+                }}
+                disabled={running}
+                className="bo-btn-secondary px-3 py-1.5 text-xs normal-case tracking-normal disabled:cursor-not-allowed"
+              >
+                {running ? "Refreshing…" : "Refresh weekly KPIs"}
+              </button>
+            </div>
           ) : (
             <table className="bo-table">
               <thead className="border-b border-[color:var(--bo-panel-border)] text-xs uppercase tracking-[0.1em] text-[color:var(--bo-accent-muted)]/80">
                 <tr>
-                  <th className="px-4 py-3">Location ID</th>
                   <th className="px-4 py-3">Location</th>
                   <th className="px-4 py-3">Country</th>
                   <th className="px-4 py-3">Currency</th>
-                  <th className="px-4 py-3">Purchase Cost</th>
-                  <th className="px-4 py-3">Waste Cost</th>
-                  <th className="px-4 py-3">Waste Ratio</th>
-                  <th className="px-4 py-3">Stockout Frequency</th>
-                  <th className="px-4 py-3">Price Alert Frequency</th>
+                  <th className="px-4 py-3">Purchase cost</th>
+                  <th className="px-4 py-3">Waste cost</th>
+                  <th className="px-4 py-3">Waste ratio</th>
+                  <th className="px-4 py-3">Stockouts</th>
+                  <th className="px-4 py-3">Price alerts</th>
                 </tr>
               </thead>
               <tbody>
@@ -208,8 +259,7 @@ export default function ReportingPage(): React.JSX.Element {
                     key={row.id}
                     className="border-b border-[color:var(--bo-panel-border)] bo-fg-secondary last:border-0"
                   >
-                    <td className="px-4 py-3 font-medium">{row.location_id}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 font-medium text-[color:var(--bo-heading)]">
                       {getLocationById(row.location_id)?.name ??
                         formatLocationLabel(row.location_id)}
                     </td>

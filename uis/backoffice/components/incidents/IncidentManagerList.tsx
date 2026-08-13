@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
+  formatIncidentDisplayTitle,
+  labelBranch,
+  labelCategory,
+  labelOrigin,
+  labelStatus,
+} from "@/lib/incident-labels";
+import { updateManagedIncidentStatus } from "@/lib/incidents-api";
+import {
   ManagedIncident,
   ManagedIncidentStatus,
   STATUS_TRANSITIONS,
 } from "@/types/incidents";
-import { updateManagedIncidentStatus } from "@/lib/incidents-api";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 15;
 
 export default function IncidentManagerList({
   incidents,
@@ -78,7 +85,7 @@ export default function IncidentManagerList({
     return (
       <section className="rounded-2xl border border-[color:var(--bo-panel-border)] bg-[color:var(--bo-panel)] p-5">
         <h2 className="text-lg font-semibold text-[color:var(--bo-heading)]">Incident list</h2>
-        <p className="mt-3 text-sm bo-muted">Loading incidents…</p>
+        <p className="mt-3 text-sm bo-muted">Loading the latest tickets…</p>
       </section>
     );
   }
@@ -97,7 +104,7 @@ export default function IncidentManagerList({
       <section className="rounded-2xl border border-[color:var(--bo-panel-border)] bg-[color:var(--bo-panel)] p-5">
         <h2 className="text-lg font-semibold text-[color:var(--bo-heading)]">Incident list</h2>
         <p className="mt-3 text-sm bo-muted">
-          No incidents yet. Create one above or seed historical CSV rows.
+          No open tickets yet. Report an incident above to get started.
         </p>
       </section>
     );
@@ -168,12 +175,12 @@ export default function IncidentManagerList({
                     href={`/incidents/${incident.id}`}
                     className="font-medium text-[color:var(--bo-accent)] transition hover:text-[color:var(--bo-accent-muted)]"
                   >
-                    {incident.title}
+                    {formatIncidentDisplayTitle(incident.title, incident.category)}
                   </Link>
                 </td>
-                <td className="px-4 py-3 bo-muted">{incident.branch}</td>
-                <td className="px-4 py-3 bo-muted">{incident.category}</td>
-                <td className="px-4 py-3 bo-muted">{incident.origin}</td>
+                <td className="px-4 py-3 bo-muted">{labelBranch(incident.branch)}</td>
+                <td className="px-4 py-3 bo-muted">{labelCategory(incident.category)}</td>
+                <td className="px-4 py-3 bo-muted">{labelOrigin(incident.origin)}</td>
                 <td className="px-4 py-3">
                   <select
                     className="rounded-lg border border-[color:var(--bo-card-border)] bg-[color:var(--bo-card)] px-2 py-1 text-[color:var(--bo-fg)] disabled:opacity-50"
@@ -188,7 +195,7 @@ export default function IncidentManagerList({
                   >
                     {options.map((status) => (
                       <option key={status} value={status}>
-                        {status}
+                        {labelStatus(status)}
                       </option>
                     ))}
                   </select>

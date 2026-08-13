@@ -69,7 +69,7 @@ def knowledge_reindex(
         ensure_repo_root_on_path()
         from data.process.rag import setup as rag_setup
 
-        chunks_indexed = rag_setup(dry_run=False)
+        chunks_indexed = rag_setup(dry_run=False, audience="staff", language="en")
     except Exception:
         logger.exception("knowledge reindex failed")
         raise HTTPException(

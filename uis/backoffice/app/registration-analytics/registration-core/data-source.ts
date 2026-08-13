@@ -1,14 +1,13 @@
+import { fetchRegistrations } from "@/lib/registrations-api";
+
 import { BrasaPointsRegistration } from "./types";
-import { SAMPLE_REGISTRATIONS } from "./sample-data";
 
 /**
- * Single source of truth for registration data.
+ * Single source of truth for registration analytics data.
  *
- * Today this returns in-memory sample data. The function is intentionally
- * `async` so a later refactor can swap the body for an API call
- * (e.g. `await authorizedFetch("/registrations")`) without touching the report
- * builder, the dashboard, or the page.
+ * Loads live rows from JWT-protected GET /registrations via the backoffice
+ * /api/registrations proxy (context-31 P31-2).
  */
 export async function getRegistrations(): Promise<BrasaPointsRegistration[]> {
-  return SAMPLE_REGISTRATIONS;
+  return fetchRegistrations();
 }

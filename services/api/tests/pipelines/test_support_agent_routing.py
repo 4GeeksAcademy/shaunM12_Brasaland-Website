@@ -61,7 +61,7 @@ def test_routing_eval_incident_path_skips_retrieve(monkeypatch: pytest.MonkeyPat
             "description": "Customer waited over 40 minutes",
             "status": "open",
             "origin": "customer",
-            "branch": "miami_doral",
+            "branch": "miami_beach",
             "category": "customer_complaint",
         },
         {
@@ -70,7 +70,7 @@ def test_routing_eval_incident_path_skips_retrieve(monkeypatch: pytest.MonkeyPat
             "description": "Staff member not in uniform",
             "status": "open",
             "origin": "branch",
-            "branch": "miami_doral",
+            "branch": "miami_beach",
             "category": "staff_issue",
         },
     ]
@@ -217,7 +217,7 @@ def test_routing_eval_incident_write_uses_template_confirmation(
         "description": "Terminal frozen",
         "status": "open",
         "origin": "branch",
-        "branch": "miami_doral",
+        "branch": "miami_beach",
         "category": "pos_system",
     }
 
@@ -259,7 +259,7 @@ def test_routing_eval_incident_summary_skips_retrieve(monkeypatch: pytest.Monkey
         "by_status": {"open": 3},
         "by_category": {"customer_complaint": 2},
         "by_origin": {"customer": 3},
-        "by_branch": {"miami_doral": 3},
+        "by_branch": {"miami_beach": 3},
     }
 
     def _retrieve(*_a, **_k):

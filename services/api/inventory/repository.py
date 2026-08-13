@@ -72,6 +72,60 @@ def compute_current_stock(
     return float(inbound) - float(outbound)
 
 
+def _quantity_totals_by_ingredient(
+    session: Session,
+    model: type[IngredientEntry] | type[IngredientExit],
+    location_id: int | None = None,
+) -> dict[int, float]:
+    """Grouped quantity sums for list endpoints (avoids N+1 stock queries)."""
+    query = select(model.ingredient_id, func.coalesce(func.sum(model.quantity), 0)).group_by(
+        model.ingredient_id
+    )
+    if location_id is not None:
+        query = query.where(model.location_id == location_id)
+    return {int(ingredient_id): float(total) for ingredient_id, total in session.exec(query)}
+
+
+def stock_by_ingredient(
+    session: Session,
+    location_id: int | None = None,
+) -> dict[int, float]:
+    """Net stock keyed by ingredient id for a location (or chain-wide)."""
+    inbound = _quantity_totals_by_ingredient(session, IngredientEntry, location_id)
+    outbound = _quantity_totals_by_ingredient(session, IngredientExit, location_id)
+    ingredient_ids = set(inbound) | set(outbound)
+    return {
+        ingredient_id: inbound.get(ingredient_id, 0.0) - outbound.get(ingredient_id, 0.0)
+        for ingredient_id in ingredient_ids
+    }
+
+
+def thresholds_by_ingredient(
+    session: Session,
+    ingredients: list[Ingredient],
+    location_id: int | None = None,
+) -> dict[int, float]:
+    """Resolved min thresholds for many ingredients in one override lookup."""
+    defaults = {
+        int(item.id): float(item.min_stock_threshold or DEFAULT_MIN_STOCK_THRESHOLD)
+        for item in ingredients
+        if item.id is not None
+    }
+    if location_id is None or not defaults:
+        return defaults
+
+    country_for_location(location_id)
+    overrides = session.exec(
+        select(IngredientLocationSettings).where(
+            IngredientLocationSettings.location_id == location_id,
+            IngredientLocationSettings.ingredient_id.in_(list(defaults.keys())),
+        )
+    ).all()
+    for override in overrides:
+        defaults[int(override.ingredient_id)] = float(override.min_stock_threshold)
+    return defaults
+
+
 def resolve_min_stock_threshold(
     session: Session,
     ingredient: Ingredient,
@@ -154,8 +208,29 @@ def list_ingredients(
         query = query.where(Ingredient.is_active.is_(True))
     if location_id is not None:
         country_for_location(location_id)
-    ingredients = session.exec(query.order_by(Ingredient.sku)).all()
-    return [_to_product_response(session, item, location_id) for item in ingredients]
+    ingredients = list(session.exec(query.order_by(Ingredient.sku)).all())
+    stocks = stock_by_ingredient(session, location_id)
+    thresholds = thresholds_by_ingredient(session, ingredients, location_id)
+    products: list[ProductResponse] = []
+    for item in ingredients:
+        assert item.id is not None
+        products.append(
+            ProductResponse(
+                id=item.id,
+                name=item.name,
+                sku=item.sku,
+                unit=item.unit,
+                category=item.category,
+                country=item.country,
+                is_active=item.is_active,
+                current_stock=stocks.get(item.id, 0.0),
+                min_stock_threshold=thresholds.get(
+                    item.id,
+                    float(item.min_stock_threshold or DEFAULT_MIN_STOCK_THRESHOLD),
+                ),
+            )
+        )
+    return products
 
 
 def update_ingredient(
@@ -195,6 +270,7 @@ def create_inbound_order(
     supplier_id, supplier_name = resolve_inbound_supplier(
         payload,
         ingredient_category=ingredient.category,
+        ingredient_sku=ingredient.sku,
     )
     entry = IngredientEntry(
         ingredient_id=payload.ingredient_id,

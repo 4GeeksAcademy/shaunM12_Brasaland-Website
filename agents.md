@@ -26,6 +26,7 @@ On conflict: follow higher tier; flag discrepancy to developer. Never edit prote
 - Do NOT spawn broad exploration subagents unless the developer asks for an audit or architecture review.
 - Responses: cite line ranges; do not paste whole files.
 - When in doubt whether **technical** conventions apply (paths, proxies, env, camelCase/snake_case, package boundaries), read `memory-bank/techContext.md` once before editing.
+- **Never wipe/reseed inventory or telemetry** (`demo:seed:wipe`, `--wipe`, `api:inventory-seed`, `api:telemetry-seed`, `TRUNCATE` on those tables) unless the developer explicitly asks to wipe and reseed. Prefer `npm run demo:seed` (safe fill). See `.cursor/rules/no-destructive-seed-wipe.mdc` and portfolio polish notes in `memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md` (read only when that task is in scope).
 
 ---
 
@@ -93,7 +94,7 @@ Root `CONTEXT.md` is repo-wide company context only. Milestone 1 website and Bra
 
 Read **one** developer-named file under `memory-bank/historical-reference/` — never bulk-read the directory.
 
-Examples: `context-1-milestone-1.md` (public website, Brasa Points form, landing copy, M1 validations), `context-22-route-conventions.md` (routing), `context-24-mcp-company-tools.md` (MCP), `context-27-milestone-9-rfp-intake-routing-p1.md` (Milestone 9 RFP intake/routing — read p1 before p2/p3 companions), developer-specified milestone ticket.
+Examples: `context-1-milestone-1.md` (public website, Brasa Points form, landing copy, M1 validations), `context-29-website-chatbot.md` (public website guest chatbot, customer KB, `/customer/chat/query`), `context-30-website-telemetry.md` (public website guest telemetry, 10 `website_public` events, contract evals + vitest, `/website-analytics` dashboard), `context-31-brasa-points-registration.md` (Brasa Points Postgres registration, `POST/GET /registrations`, `/register` UI, live `/registration-analytics`, registration telemetry — **P31-0…P31-6 complete**), `context-22-route-conventions.md` (routing), `context-24-mcp-company-tools.md` (MCP), `context-27-milestone-9-rfp-intake-routing-p1.md` (Milestone 9 RFP intake/routing — read p1 before p2/p3 companions), developer-specified milestone ticket.
 
 Full index: `memory-bank/historical-reference/context-index.md`.
 

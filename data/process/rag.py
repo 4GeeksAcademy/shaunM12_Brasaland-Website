@@ -23,7 +23,11 @@ from openai import OpenAI
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
+from typing import Literal
+
 logger = logging.getLogger(__name__)
+
+Audience = Literal["staff", "customer"]
 
 # Fixed namespace for deterministic point IDs (L13). Do not change once indexed.
 BRASALAND_RAG_NAMESPACE = uuid.UUID("a1b2c3d4-e5f6-4789-a012-3456789abcde")
@@ -34,12 +38,66 @@ DISTANCE = qmodels.Distance.COSINE
 MAX_SECTION_CHARS = 1000
 MIN_CHUNKS_PER_DOC = 3
 
+DEFAULT_STAFF_COLLECTION = "brasaland_knowledge_staff"
+DEFAULT_CUSTOMER_COLLECTION = "brasaland_knowledge_customer"
+
 SOURCE_FILES: dict[str, str] = {
     "brasaland-loyalty-program.en.md": "loyalty-program",
     "brasaland-waste-protocol.en.md": "waste-protocol",
     "brasaland-menu-allergens.en.md": "menu-allergens",
     "brasaland-supplier-ordering.en.md": "supplier-ordering",
 }
+
+
+def staff_collection_name() -> str:
+    """Staff KB Qdrant collection (context-29 D2).
+
+    Falls back to legacy ``QDRANT_COLLECTION`` when ``QDRANT_COLLECTION_STAFF`` is unset.
+    """
+    explicit = os.getenv("QDRANT_COLLECTION_STAFF", "").strip()
+    if explicit:
+        return explicit
+    legacy = os.getenv("QDRANT_COLLECTION", "").strip()
+    if legacy:
+        return legacy
+    return DEFAULT_STAFF_COLLECTION
+
+
+def customer_collection_name() -> str:
+    return (
+        os.getenv("QDRANT_COLLECTION_CUSTOMER", DEFAULT_CUSTOMER_COLLECTION).strip()
+        or DEFAULT_CUSTOMER_COLLECTION
+    )
+
+
+def collection_name_for(audience: Audience) -> str:
+    if audience == "customer":
+        return customer_collection_name()
+    return staff_collection_name()
+
+
+def corpus_dir_for(audience: Audience, language: str) -> Path:
+    """Resolve ``docs/company-knowledge-base/{audience}/{language}/`` with legacy fallback."""
+    base = resolve_knowledge_base_dir()
+    nested = base / audience / language
+    if nested.is_dir() and any(nested.glob("*.md")):
+        return nested
+    if audience == "staff" and language == "en":
+        return base
+    return nested
+
+
+def _source_document_from_filename(filename: str) -> str:
+    stem = filename
+    if stem.endswith(".en.md"):
+        stem = stem[: -len(".en.md")]
+    elif stem.endswith(".es.md"):
+        stem = stem[: -len(".es.md")]
+    elif stem.endswith(".md"):
+        stem = stem[: -len(".md")]
+    if stem.startswith("brasaland-"):
+        stem = stem[len("brasaland-") :]
+    return stem or filename
 
 # Section cues for flat manuals that lack ## / ### headings (L7).
 # Match either a lone header line or an inline "Header: rest of paragraph…".
@@ -104,10 +162,7 @@ def _qdrant_url() -> str:
 
 
 def _collection_name() -> str:
-    return (
-        os.getenv("QDRANT_COLLECTION", "brasaland_knowledge").strip()
-        or "brasaland_knowledge"
-    )
+    return staff_collection_name()
 
 
 def _embedding_settings() -> tuple[str, str, str]:
@@ -307,35 +362,73 @@ def chunk_document(markdown: str) -> list[tuple[str, str]]:
 
 def load_corpus_chunks(
     knowledge_dir: Path | None = None,
+    *,
+    audience: Audience = "staff",
+    language: str = "en",
 ) -> list[dict]:
-    """Load all source docs and produce chunk dicts ready for embedding."""
-    base = knowledge_dir or resolve_knowledge_base_dir()
+    """Load markdown docs and produce chunk dicts ready for embedding."""
+    corpus_dir = knowledge_dir or corpus_dir_for(audience, language)
     chunks: list[dict] = []
 
-    for filename, source_document in SOURCE_FILES.items():
-        path = base / filename
-        if not path.is_file():
-            raise FileNotFoundError(f"Missing knowledge base file: {path}")
-        markdown = path.read_text(encoding="utf-8")
-        parts = chunk_document(markdown)
-        if len(parts) < MIN_CHUNKS_PER_DOC:
-            raise RuntimeError(
-                f"{filename} produced {len(parts)} chunks; need ≥ "
-                f"{MIN_CHUNKS_PER_DOC}"
-            )
-        for chunk_index, (section, body) in enumerate(parts):
-            chunks.append(
-                {
-                    "source_document": source_document,
-                    "section": section,
-                    "chunk_index": chunk_index,
-                    "text": body.strip(),
-                    "company": COMPANY,
-                    "language": LANGUAGE,
-                    "id": point_id(source_document, chunk_index),
-                }
-            )
-    return chunks
+    if corpus_dir.is_dir() and any(corpus_dir.glob("*.md")):
+        md_files = sorted(corpus_dir.glob("*.md"))
+        for path in md_files:
+            source_document = _source_document_from_filename(path.name)
+            markdown = path.read_text(encoding="utf-8")
+            parts = chunk_document(markdown)
+            if len(parts) < MIN_CHUNKS_PER_DOC:
+                raise RuntimeError(
+                    f"{path.name} produced {len(parts)} chunks; need ≥ "
+                    f"{MIN_CHUNKS_PER_DOC}"
+                )
+            id_key = f"{audience}:{language}:{source_document}"
+            for chunk_index, (section, body) in enumerate(parts):
+                chunks.append(
+                    {
+                        "source_document": source_document,
+                        "section": section,
+                        "chunk_index": chunk_index,
+                        "text": body.strip(),
+                        "company": COMPANY,
+                        "language": language,
+                        "audience": audience,
+                        "id": point_id(id_key, chunk_index),
+                    }
+                )
+        return chunks
+
+    if audience == "staff" and language == "en":
+        base = knowledge_dir or resolve_knowledge_base_dir()
+        for filename, source_document in SOURCE_FILES.items():
+            path = base / filename
+            if not path.is_file():
+                raise FileNotFoundError(f"Missing knowledge base file: {path}")
+            markdown = path.read_text(encoding="utf-8")
+            parts = chunk_document(markdown)
+            if len(parts) < MIN_CHUNKS_PER_DOC:
+                raise RuntimeError(
+                    f"{filename} produced {len(parts)} chunks; need ≥ "
+                    f"{MIN_CHUNKS_PER_DOC}"
+                )
+            for chunk_index, (section, body) in enumerate(parts):
+                chunks.append(
+                    {
+                        "source_document": source_document,
+                        "section": section,
+                        "chunk_index": chunk_index,
+                        "text": body.strip(),
+                        "company": COMPANY,
+                        "language": language,
+                        "audience": audience,
+                        "id": point_id(source_document, chunk_index),
+                    }
+                )
+        return chunks
+
+    raise FileNotFoundError(
+        f"No markdown corpus found for audience={audience!r} language={language!r} "
+        f"under {corpus_dir}"
+    )
 
 
 def get_qdrant_client(url: str | None = None) -> QdrantClient:
@@ -364,9 +457,14 @@ def _collection_vector_size(client: QdrantClient, name: str) -> int | None:
     return int(vectors.size) if vectors is not None else None
 
 
-def ensure_collection(client: QdrantClient, vector_size: int) -> None:
+def ensure_collection(
+    client: QdrantClient,
+    vector_size: int,
+    *,
+    collection_name: str | None = None,
+) -> None:
     """Create collection or recreate if dimension/metric drift (L2)."""
-    name = _collection_name()
+    name = collection_name or _collection_name()
     if client.collection_exists(name):
         existing = _collection_vector_size(client, name)
         if existing == vector_size:
@@ -386,18 +484,27 @@ def ensure_collection(client: QdrantClient, vector_size: int) -> None:
     logger.info("Collection %s ready (size=%s, distance=Cosine)", name, vector_size)
 
 
-def setup(*, dry_run: bool = False) -> int:
-    """Index all company knowledge docs into Qdrant. Returns chunks upserted.
+def setup(
+    *,
+    dry_run: bool = False,
+    audience: Audience = "staff",
+    language: str = "en",
+) -> int:
+    """Index audience/language corpus docs into the matching Qdrant collection.
 
     Idempotent: re-running upserts the same deterministic point IDs (L2/L13).
     """
     _load_env()
-    chunks = load_corpus_chunks()
+    collection = collection_name_for(audience)
+    corpus_dir = corpus_dir_for(audience, language)
+    chunks = load_corpus_chunks(corpus_dir, audience=audience, language=language)
     logger.info(
-        "Prepared %s chunks from %s documents in %s",
+        "Prepared %s chunks for audience=%s language=%s from %s → collection %s",
         len(chunks),
-        len(SOURCE_FILES),
-        resolve_knowledge_base_dir(),
+        audience,
+        language,
+        corpus_dir,
+        collection,
     )
 
     if dry_run:
@@ -412,12 +519,11 @@ def setup(*, dry_run: bool = False) -> int:
             )
         return len(chunks)
 
-    # Embed first chunk to learn vector dimension, then ensure collection.
     first_vector = embed(chunks[0]["text"])
     dim = len(first_vector)
     client = get_qdrant_client()
     smoke_qdrant(client)
-    ensure_collection(client, dim)
+    ensure_collection(client, dim, collection_name=collection)
 
     points: list[qmodels.PointStruct] = []
     for i, ch in enumerate(chunks):
@@ -435,24 +541,59 @@ def setup(*, dry_run: bool = False) -> int:
                     "source_document": ch["source_document"],
                     "section": ch["section"],
                     "language": ch["language"],
+                    "audience": ch["audience"],
                     "chunk_index": ch["chunk_index"],
                     "text": ch["text"],
                 },
             )
         )
 
-    client.upsert(collection_name=_collection_name(), points=points)
+    client.upsert(collection_name=collection, points=points)
     logger.info(
-        "Upserted %s points into collection %s",
+        "Upserted %s points into collection %s (audience=%s language=%s)",
         len(points),
-        _collection_name(),
+        collection,
+        audience,
+        language,
     )
     return len(points)
+
+
+def setup_all(*, dry_run: bool = False) -> dict[str, int]:
+    """Index staff and customer corpora (EN + ES) into their respective collections."""
+    counts: dict[str, int] = {}
+    jobs: list[tuple[Audience, str]] = [
+        ("staff", "en"),
+        ("staff", "es"),
+        ("customer", "en"),
+        ("customer", "es"),
+    ]
+    for audience, language in jobs:
+        key = f"{audience}:{language}"
+        try:
+            counts[key] = setup(
+                dry_run=dry_run, audience=audience, language=language
+            )
+        except FileNotFoundError as exc:
+            logger.warning("Skipping %s: %s", key, exc)
+            counts[key] = 0
+    return counts
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Brasaland RAG setup — index docs/company-knowledge-base into Qdrant"
+    )
+    parser.add_argument(
+        "--audience",
+        choices=("staff", "customer", "all"),
+        default="staff",
+        help="Corpus audience to index (default: staff)",
+    )
+    parser.add_argument(
+        "--language",
+        default="en",
+        help="Corpus language subdirectory (default: en)",
     )
     parser.add_argument(
         "--dry-run",
@@ -483,9 +624,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Qdrant OK at {_qdrant_url()} — collections: {names}")
         return 0
 
-    count = setup(dry_run=args.dry_run)
+    if args.audience == "all":
+        counts = setup_all(dry_run=args.dry_run)
+        action = "Prepared" if args.dry_run else "Indexed"
+        for key, count in counts.items():
+            audience, language = key.split(":", 1)
+            print(
+                f"{action} {count} chunks into {collection_name_for(audience)} "
+                f"(audience={audience}, language={language})"
+            )
+        return 0
+
+    count = setup(dry_run=args.dry_run, audience=args.audience, language=args.language)
     action = "Prepared" if args.dry_run else "Indexed"
-    print(f"{action} {count} chunks into {_collection_name()}")
+    print(
+        f"{action} {count} chunks into {collection_name_for(args.audience)} "
+        f"(audience={args.audience}, language={args.language})"
+    )
     return 0
 
 

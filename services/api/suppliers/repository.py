@@ -23,16 +23,27 @@ def _supplier_key(record: dict[str, Any]) -> tuple[str, str]:
 
 
 def seed_suppliers() -> tuple[int, int]:
-    """Insert seed suppliers, skipping duplicates by name + country."""
+    """Insert seed suppliers; merge categories when name + country already exists."""
     table = get_suppliers_table()
-    existing_keys = {_supplier_key(row) for row in table.all()}
+    existing_by_key = {_supplier_key(row): row for row in table.all()}
     added = 0
     skipped = 0
     timestamp = _utc_now_iso()
 
     for entry in SUPPLIERS_SEED:
         key = _supplier_key(entry)
-        if key in existing_keys:
+        existing = existing_by_key.get(key)
+        if existing is not None:
+            seed_cats = list(entry.get("categories") or [])
+            current = list(existing.get("categories") or [])
+            merged = list(dict.fromkeys([*current, *seed_cats]))
+            if merged != current:
+                doc_id = existing.get("id") or getattr(existing, "doc_id", None)
+                if doc_id is None:
+                    skipped += 1
+                    continue
+                table.update({"categories": merged}, doc_ids=[doc_id])
+                existing["categories"] = merged
             skipped += 1
             continue
 
@@ -42,7 +53,9 @@ def seed_suppliers() -> tuple[int, int]:
         }
         doc_id = table.insert(payload)
         table.update({"id": doc_id}, doc_ids=[doc_id])
-        existing_keys.add(key)
+        stored = table.get(doc_id=doc_id)
+        if stored is not None:
+            existing_by_key[key] = stored
         added += 1
 
     return added, skipped

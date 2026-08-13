@@ -38,6 +38,10 @@
   - Browser address bar / Next.js page query params use **camelCase** (e.g. `productId`, `locationId`, `referenceDate`).
   - FastAPI query params and JSON bodies use **snake_case** (e.g. `location_id`, `week_start`, `ingredient_id`).
   - Map between the two in `uis/backoffice/lib/query-params.ts` and domain API clients under `uis/backoffice/lib/` — not in page components.
+- **Cross-app public URLs:**
+  - `NEXT_PUBLIC_BACKOFFICE_URL` / `NEXT_PUBLIC_WEBSITE_URL` (plus `_DOCKER` variants) for Staff login ↔ Public site links; Compose flips ports (website `:3000`, backoffice `:3001`).
+- **Demo seed safety:**
+  - Prefer `npm run demo:seed` (fill if empty). Never wipe inventory/telemetry unless explicitly requested — see `.cursor/rules/no-destructive-seed-wipe.mdc` and [context-32](./historical-reference/context-32-backoffice-portfolio-polish.md).
 - **Domain module layout:**
   - Suppliers: `services/api/suppliers/` (constants, models, repository, routes)
   - Incidents: `services/api/incident_analyzer/` (constants, schemas, validators, analyzer, reporting)
@@ -79,7 +83,8 @@
 | Install Python API dependencies | `npm run api:install` (pip) or `npm run api:sync` (uv in `services/api/`) |
 | Seed supplier directory | `npm run api:seed` or `cd services/api && uv run seed` |
 | Run FastAPI (incidents + suppliers) | `npm run api:dev` → `http://127.0.0.1:8000` |
-| Run backoffice | `cd uis/backoffice && npm run dev` → `http://localhost:3000` |
-| Run public website | `cd uis/website && npm run dev -- -p 3001` |
+| Run backoffice | `cd uis/backoffice && npm run dev` → `http://localhost:3000` (Docker Compose: `:3001`) |
+| Run public website | `cd uis/website && npm run dev` → `http://localhost:3001` (Docker Compose: `:3000`) |
+| Safe demo seed (inventory/telemetry if empty + registrations) | `npm run demo:seed` |
 | Run supplier API tests | `cd services/api && ../../.venv/bin/python -m pytest tests/ -q` |
 | Run incident CSV analyzer CLI | `python scripts/analyze.py data/incidents-brasaland.csv` |

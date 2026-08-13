@@ -102,7 +102,7 @@ def test_manage_incident_create_success(monkeypatch: pytest.MonkeyPatch) -> None
         description="Main oven offline",
         category="equipment_failure",
         origin="branch",
-        branch="miami_doral",
+        branch="miami_beach",
     )
     result = manage_incident_tickets(action="create", payload=payload)
     assert result["ok"] is True

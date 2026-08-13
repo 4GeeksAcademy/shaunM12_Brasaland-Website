@@ -1,51 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import {
+  BRANCH_LABELS,
+  CATEGORY_LABELS,
+  ORIGIN_LABELS,
+  STATUS_LABELS,
+  STATUS_ORDER,
+} from "@/lib/incident-labels";
 import { IncidentManagerSummary } from "@/types/incidents";
-
-const BRANCH_LABELS: Record<string, string> = {
-  central: "Central (Medellin / Miami)",
-  medellin_centro: "Medellin Centro",
-  medellin_laureles: "Medellin Laureles",
-  medellin_envigado: "Medellin Envigado",
-  medellin_bello: "Medellin Bello",
-  medellin_itagui: "Medellin Itagui",
-  bogota_chapinero: "Bogota Chapinero",
-  bogota_usaquen: "Bogota Usaquen",
-  cali_granada: "Cali Granada",
-  barranquilla_norte: "Barranquilla Norte",
-  miami_doral: "Miami Doral",
-  miami_hialeah: "Miami Hialeah",
-  miami_kendall: "Miami Kendall",
-  orlando_international: "Orlando International Drive",
-  fort_lauderdale: "Fort Lauderdale",
-};
-
-const CATEGORY_LABELS: Record<string, string> = {
-  equipment_failure: "Equipment failure",
-  supply_issue: "Supply issue",
-  customer_complaint: "Customer complaint",
-  staff_issue: "Staff issue",
-  facility_issue: "Facility issue",
-  pos_system: "POS system",
-  delivery_issue: "Delivery issue",
-  other: "Other",
-};
-
-const ORIGIN_LABELS: Record<string, string> = {
-  customer: "Customer",
-  branch: "Branch",
-  internal: "Internal",
-};
-
-const STATUS_ORDER = ["open", "in_progress", "resolved", "discarded"] as const;
-
-const STATUS_LABELS: Record<string, string> = {
-  open: "Open",
-  in_progress: "In progress",
-  resolved: "Resolved",
-  discarded: "Discarded",
-};
 
 function humanize(key: string, labels: Record<string, string>): string {
   return labels[key] ?? key.replaceAll("_", " ");

@@ -21,17 +21,19 @@ export interface MenuHero {
 }
 
 export interface MenuLocaleContent {
+  categoriesNavLabel: string;
   hero: MenuHero;
   sections: MenuSectionData[];
 }
 
 export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
   es: {
+    categoriesNavLabel: "Categorías del menú",
     hero: {
-      eyebrow: "Menu mockup para una marca con presencia en dos paises",
+      eyebrow: "Dos paises. Una parrilla.",
       title: "Brasaland",
       description:
-        "Una propuesta de menu para Brasaland basada en el inventario sembrado: carnes a la parrilla, sabores colombianos, mariscos costenos, acompanamientos caseros y bebidas tropicales para Colombia y Florida.",
+        "Del brisket y la picanha al ceviche y el pargo rojo, el menu de Brasaland une el sabor colombiano con la energia de la parrilla en Florida: acompanamientos de la casa, bebidas tropicales y salsas pensadas para la mesa.",
       badges: [
         "Colombia en COP",
         "Florida en USD",
@@ -123,6 +125,7 @@ export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
           { name: "Papas de la Casa", description: "Papas sazonadas al estilo Brasaland.", usd: "$6", cop: "COP 20,000" },
           { name: "Frijoles Negros", description: "Frijol negro guisado.", usd: "$5", cop: "COP 17,000" },
           { name: "Aguacate Fresco", description: "Aguacate fresco con limon y sal.", usd: "$5", cop: "COP 17,000" },
+          { name: "Ensalada Tropical", description: "Mix de lechugas con feta, cashews y vinagreta de limon.", usd: "$11", cop: "COP 37,000" },
         ],
       },
       {
@@ -136,6 +139,36 @@ export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
           { name: "Horchata", description: "Bebida de arroz y canela.", usd: "$5", cop: "COP 17,000" },
           { name: "Te Helado con Limon", description: "Te helado estilo casa con limon.", usd: "$4", cop: "COP 13,000" },
           { name: "Cafe Colombiano", description: "Cafe filtrado de la casa.", usd: "$4", cop: "COP 13,000" },
+        ],
+      },
+      {
+        id: "cerveza",
+        title: "Cerveza",
+        items: [
+          { name: "Lager de la Casa", description: "Lager suave servida en barril.", usd: "$6", cop: "COP 20,000" },
+          { name: "Pale Ale", description: "Cerveza artesanal con notas citricas.", usd: "$7", cop: "COP 24,000" },
+          { name: "Lager Colombiana", description: "Estilo lager popular en Colombia.", usd: "$6", cop: "COP 20,000" },
+          { name: "Cerveza de Trigo", description: "Trigo suave con final refrescante.", usd: "$7", cop: "COP 24,000" },
+        ],
+      },
+      {
+        id: "vino",
+        title: "Vino",
+        items: [
+          { name: "Tinto de la Casa", description: "Copa de tinto de mesa Brasaland.", usd: "$8", cop: "COP 27,000" },
+          { name: "Blanco de la Casa", description: "Copa de blanco fresco.", usd: "$8", cop: "COP 27,000" },
+          { name: "Rosado", description: "Rosado seco servido por copa.", usd: "$9", cop: "COP 30,000" },
+          { name: "Malbec", description: "Malbec de cuerpo medio.", usd: "$10", cop: "COP 34,000" },
+        ],
+      },
+      {
+        id: "cocteles",
+        title: "Cocteles",
+        items: [
+          { name: "Mojito Brasaland", description: "Ron, menta, lima y soda.", usd: "$10", cop: "COP 34,000" },
+          { name: "Margarita", description: "Tequila, triple sec y lima.", usd: "$11", cop: "COP 37,000" },
+          { name: "Paloma", description: "Tequila, toronja y lima.", usd: "$10", cop: "COP 34,000" },
+          { name: "Michelada", description: "Cerveza con mix de la casa y limon.", usd: "$8", cop: "COP 27,000" },
         ],
       },
       {
@@ -153,11 +186,12 @@ export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
     ],
   },
   en: {
+    categoriesNavLabel: "Menu categories",
     hero: {
-      eyebrow: "Menu mockup for a two-country brand",
+      eyebrow: "Two countries. One grill.",
       title: "Brasaland",
       description:
-        "A Brasaland menu concept built from the seeded inventory: grilled meats, Colombian comfort flavors, coastal seafood, house sides, and tropical drinks designed to read naturally for both Colombia and Florida.",
+        "From slow-smoked brisket and picanha to coastal ceviche and red snapper, Brasaland's menu brings Colombian comfort and Florida grill energy together—house sides, tropical drinks, and sauces built for the table.",
       badges: [
         "Florida pricing in USD",
         "Colombia pricing in COP",
@@ -249,6 +283,7 @@ export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
           { name: "Brasaland Potatoes", description: "Seasoned potato wedges.", usd: "$6", cop: "COP 20,000" },
           { name: "Black Beans", description: "Slow-stewed black beans.", usd: "$5", cop: "COP 17,000" },
           { name: "Fresh Avocado", description: "Sliced avocado with lime and salt.", usd: "$5", cop: "COP 17,000" },
+          { name: "Tropical Salad", description: "Mixed greens with feta, cashews, and lime vinaigrette.", usd: "$11", cop: "COP 37,000" },
         ],
       },
       {
@@ -262,6 +297,36 @@ export const brasalandMenu: Record<SupportedLanguage, MenuLocaleContent> = {
           { name: "Horchata", description: "Rice-and-cinnamon house refresher.", usd: "$5", cop: "COP 17,000" },
           { name: "Lime Sweet Tea", description: "House iced tea with lime.", usd: "$4", cop: "COP 13,000" },
           { name: "Colombian Coffee", description: "Fresh brewed Colombian coffee.", usd: "$4", cop: "COP 13,000" },
+        ],
+      },
+      {
+        id: "beer",
+        title: "Beer",
+        items: [
+          { name: "House Lager", description: "Easy-drinking draft lager.", usd: "$6", cop: "COP 20,000" },
+          { name: "Pale Ale", description: "Craft pale ale with citrus notes.", usd: "$7", cop: "COP 24,000" },
+          { name: "Colombian Lager", description: "Colombia-style lager on draft.", usd: "$6", cop: "COP 20,000" },
+          { name: "Wheat Beer", description: "Soft wheat beer with a clean finish.", usd: "$7", cop: "COP 24,000" },
+        ],
+      },
+      {
+        id: "wine",
+        title: "Wine",
+        items: [
+          { name: "House Red", description: "Glass of Brasaland house red.", usd: "$8", cop: "COP 27,000" },
+          { name: "House White", description: "Crisp glass of house white.", usd: "$8", cop: "COP 27,000" },
+          { name: "Rosé", description: "Dry rosé by the glass.", usd: "$9", cop: "COP 30,000" },
+          { name: "Malbec", description: "Medium-bodied Malbec.", usd: "$10", cop: "COP 34,000" },
+        ],
+      },
+      {
+        id: "cocktails",
+        title: "Cocktails",
+        items: [
+          { name: "Brasaland Mojito", description: "Rum, mint, lime, and soda.", usd: "$10", cop: "COP 34,000" },
+          { name: "Margarita", description: "Tequila, triple sec, and lime.", usd: "$11", cop: "COP 37,000" },
+          { name: "Paloma", description: "Tequila, grapefruit, and lime.", usd: "$10", cop: "COP 34,000" },
+          { name: "Michelada", description: "Beer with house michelada mix and lime.", usd: "$8", cop: "COP 27,000" },
         ],
       },
       {

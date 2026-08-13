@@ -1,6 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import {
+  labelBranch,
+  labelCategory,
+  labelOrigin,
+} from "@/lib/incident-labels";
 import { createManagedIncident } from "@/lib/incidents-api";
 import {
   MANAGED_BRANCHES,
@@ -18,7 +23,7 @@ const EMPTY: ManagedIncidentCreate = {
   description: "",
   category: "equipment_failure",
   origin: "branch",
-  branch: "central",
+  branch: "medellin_centro",
 };
 
 export default function IncidentManagerForm({
@@ -92,7 +97,7 @@ export default function IncidentManagerForm({
     >
       <h2 className="text-lg font-semibold text-[color:var(--bo-heading)]">Report an incident</h2>
       <p className="text-sm bo-muted">
-        Required fields are validated before submit. API field errors show in plain language.
+        Capture what happened, where, and how it was reported. Status starts as Open.
       </p>
 
       <label className="block text-sm">
@@ -101,6 +106,7 @@ export default function IncidentManagerForm({
           className="mt-1 w-full rounded-lg border border-[color:var(--bo-card-border)] bg-[color:var(--bo-card)] px-3 py-2"
           value={form.title}
           disabled={submitting}
+          placeholder="Short summary for the ticket"
           onChange={(event) =>
             setForm((current) => ({ ...current, title: event.target.value }))
           }
@@ -117,6 +123,7 @@ export default function IncidentManagerForm({
           rows={3}
           value={form.description}
           disabled={submitting}
+          placeholder="What happened, impact, and any notes for the team"
           onChange={(event) =>
             setForm((current) => ({ ...current, description: event.target.value }))
           }
@@ -144,7 +151,7 @@ export default function IncidentManagerForm({
           >
             {MANAGED_CATEGORIES.map((value) => (
               <option key={value} value={value}>
-                {value}
+                {labelCategory(value)}
               </option>
             ))}
           </select>
@@ -165,7 +172,7 @@ export default function IncidentManagerForm({
           >
             {MANAGED_ORIGINS.map((value) => (
               <option key={value} value={value}>
-                {value}
+                {labelOrigin(value)}
               </option>
             ))}
           </select>
@@ -186,7 +193,7 @@ export default function IncidentManagerForm({
           >
             {MANAGED_BRANCHES.map((value) => (
               <option key={value} value={value}>
-                {value}
+                {labelBranch(value)}
               </option>
             ))}
           </select>

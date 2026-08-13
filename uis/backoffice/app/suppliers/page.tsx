@@ -10,7 +10,7 @@ import {
   updateSupplierRate,
   updateSupplierStatus,
 } from "@/lib/suppliers-api";
-import { Supplier } from "@/types/suppliers";
+import { Supplier, SupplierCountry } from "@/types/suppliers";
 
 export default function SuppliersPage(): React.JSX.Element {
   const {
@@ -19,7 +19,7 @@ export default function SuppliersPage(): React.JSX.Element {
     error,
     execute,
   } = useApiState<Supplier[]>([]);
-  const [countryFilter, setCountryFilter] = useState("");
+  const [market, setMarket] = useState<SupplierCountry>("Colombia");
   const [categoryFilter, setCategoryFilter] = useState("");
 
   const suppliers = suppliersData ?? [];
@@ -31,14 +31,14 @@ export default function SuppliersPage(): React.JSX.Element {
     try {
       await execute(() =>
         fetchSuppliers({
-          country: countryFilter || undefined,
+          country: market,
           category: categoryFilter || undefined,
         }),
       );
     } catch {
       // Error state is captured by useApiState; surfaced via ErrorState below.
     }
-  }, [categoryFilter, countryFilter, execute]);
+  }, [categoryFilter, execute, market]);
 
   useEffect(() => {
     void loadSuppliers();
@@ -64,16 +64,11 @@ export default function SuppliersPage(): React.JSX.Element {
     <main className="bo-page">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="bo-header">
-          <p className="bo-eyebrow">
-            Brasaland Supplier Directory
-          </p>
-          <h1 className="mt-2 bo-title">
-            Procurement Supplier Directory
-          </h1>
+          <p className="bo-eyebrow">Procurement</p>
+          <h1 className="mt-2 bo-title">Supplier Directory</h1>
           <p className="mt-2 max-w-3xl text-sm bo-muted">
-            Single source of truth for Brasaland suppliers across Colombia and Florida. Filter by
-            market and category, register new vendors, update rates, and suspend suppliers when
-            needed.
+            Register vendors by market, filter by category, update contract rates, and
+            suspend suppliers across Colombia and Florida.
           </p>
         </header>
 
@@ -82,9 +77,9 @@ export default function SuppliersPage(): React.JSX.Element {
           loading={loading}
           error={error || null}
           onRetry={loadSuppliers}
-          countryFilter={countryFilter}
+          market={market}
           categoryFilter={categoryFilter}
-          onCountryFilterChange={setCountryFilter}
+          onMarketChange={setMarket}
           onCategoryFilterChange={setCategoryFilter}
           onCreate={handleCreate}
           onUpdateRate={handleUpdateRate}

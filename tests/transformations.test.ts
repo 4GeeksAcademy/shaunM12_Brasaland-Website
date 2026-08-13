@@ -97,17 +97,33 @@ describe("transformations utilities", () => {
     expect(report.ageSummary.maximum).toBe(35);
   });
 
+  test("counts expanded canonical cities without NaN", () => {
+    const report = buildRegistrationReport(
+      [
+        {
+          ...registrations[0],
+          city: "Barranquilla",
+          favoriteBrasalandLocation: "Brasaland Barranquilla Norte",
+        },
+      ],
+      new Date("2026-04-23T00:00:00.000Z"),
+    );
+
+    expect(report.registrationsByCity.Barranquilla).toBe(1);
+    expect(Number.isNaN(report.ageSummary.average)).toBe(false);
+    expect(Object.values(report.registrationsByCity).every((count) => !Number.isNaN(count))).toBe(
+      true,
+    );
+  });
+
   test("builds location distribution report", () => {
     const locationReport = buildLocationDistributionReport(locations);
 
     expect(locationReport.totalLocations).toBe(3);
     expect(locationReport.locationsByCountry).toEqual({ Colombia: 2, "United States": 1 });
-    expect(locationReport.locationsByCity).toEqual({
-      "Medellín": 1,
-      "Bogotá": 1,
-      Cali: 0,
-      Miami: 1,
-      Orlando: 0,
-    });
+    expect(locationReport.locationsByCity.Medellín).toBe(1);
+    expect(locationReport.locationsByCity.Bogotá).toBe(1);
+    expect(locationReport.locationsByCity.Miami).toBe(1);
+    expect(locationReport.locationsByCity.Tampa).toBe(0);
   });
 });

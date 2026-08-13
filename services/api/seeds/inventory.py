@@ -26,12 +26,10 @@ from suppliers import repository as suppliers_repository
 # Default actor when seeding outside an authenticated request.
 _DEFAULT_USER_UUID = "1"
 
-_INACTIVE_SKUS = frozenset({
-    "BRS-OCT-001",
-    "BRS-CRAB-001",
-    "BRS-FISH-007",
-    "BRS-PKG-010",
-})
+def _inactive_skus_from_catalogue() -> frozenset[str]:
+    return frozenset(
+        row["sku"] for row in INGREDIENTS if row.get("is_active") is False
+    )
 
 
 def ensure_inventory_schema(session: Session) -> None:
@@ -62,7 +60,7 @@ def ensure_inventory_schema(session: Session) -> None:
             "NOT NULL DEFAULT 10"
         )
     )
-    for sku in _INACTIVE_SKUS:
+    for sku in _inactive_skus_from_catalogue():
         session.connection().execute(
             text("UPDATE ingredient SET is_active = FALSE WHERE sku = :sku"),
             {"sku": sku},
@@ -227,18 +225,43 @@ def reset_and_seed_inventory() -> tuple[int, int]:
         return _seed_inventory_session(session)
 
 
-def main() -> int:
-    """CLI: full inventory reset + reseed (requires ``DATABASE_URL``)."""
+def main(argv: list[str] | None = None) -> int:
+    """CLI: seed inventory. Safe by default; ``--wipe`` resets tables first."""
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Seed inventory catalogue. Safe by default; --wipe truncates first.",
+    )
+    parser.add_argument(
+        "--wipe",
+        action="store_true",
+        help="DESTRUCTIVE: truncate inventory tables, then reseed",
+    )
+    args = parser.parse_args(argv)
+
     try:
-        ingredients, orders = reset_and_seed_inventory()
+        if args.wipe:
+            ingredients, orders = reset_and_seed_inventory()
+            print(
+                f"Inventory reset complete: {ingredients} ingredient(s), "
+                f"{orders} order row(s) seeded."
+            )
+        else:
+            ingredients, orders = seed_inventory_if_empty()
+            if ingredients == 0 and orders == 0:
+                print(
+                    "Inventory already present — skipped. "
+                    "Re-run with --wipe to truncate and reseed."
+                )
+            else:
+                print(
+                    f"Inventory seeded into empty catalogue: {ingredients} "
+                    f"ingredient(s), {orders} order row(s)."
+                )
     except RuntimeError as exc:
         print(f"Inventory seed failed: {exc}", file=sys.stderr)
         return 1
 
-    print(
-        f"Inventory reset complete: {ingredients} ingredient(s), "
-        f"{orders} order row(s) seeded."
-    )
     return 0
 
 

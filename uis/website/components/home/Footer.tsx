@@ -1,3 +1,4 @@
+import { StaffLoginLink } from "@/components/site/StaffLoginLink";
 import type { TranslationDictionary } from "@/lib/home-content";
 
 interface FooterProps {
@@ -16,6 +17,12 @@ export function Footer({ content }: FooterProps): React.JSX.Element {
             {content.brandTagline} · {content.footerTagline}
           </p>
           <p className="mt-5 text-xs">{content.footerCopyright}</p>
+          <p className="mt-4">
+            <StaffLoginLink
+              className="footer-link text-sm font-bold text-white/80"
+              label={content.staffLogin}
+            />
+          </p>
         </div>
         <nav aria-label={content.socialNav}>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-white/40">

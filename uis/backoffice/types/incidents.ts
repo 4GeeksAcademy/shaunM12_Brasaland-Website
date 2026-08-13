@@ -27,21 +27,20 @@ export type ManagedIncidentStatus =
 export type ManagedIncidentOrigin = "customer" | "branch" | "internal";
 
 export type ManagedIncidentBranch =
-  | "central"
   | "medellin_centro"
   | "medellin_laureles"
   | "medellin_envigado"
-  | "medellin_bello"
-  | "medellin_itagui"
   | "bogota_chapinero"
   | "bogota_usaquen"
   | "cali_granada"
   | "barranquilla_norte"
-  | "miami_doral"
-  | "miami_hialeah"
-  | "miami_kendall"
-  | "orlando_international"
-  | "fort_lauderdale";
+  | "miami_beach"
+  | "miami_brickell"
+  | "fort_lauderdale"
+  | "orlando_idrive"
+  | "tampa_bay"
+  | "west_palm_beach"
+  | "jacksonville";
 
 /** Validated incident row shape produced by the Python analyzer. */
 export interface NormalizedIncidentRecord {
@@ -69,6 +68,13 @@ export interface IncidentAnalysisResult {
   satisfactionClosedCount: number;
   closedCaseCount: number;
   satisfactionScoreBreakdown: Record<string, number>;
+}
+
+export interface IncidentImportResult {
+  inserted: number;
+  skipped_duplicates: number;
+  failed: number;
+  sourcePath: string;
 }
 
 export interface ManagedIncident {
@@ -124,21 +130,20 @@ export const MANAGED_ORIGINS: ManagedIncidentOrigin[] = [
 ];
 
 export const MANAGED_BRANCHES: ManagedIncidentBranch[] = [
-  "central",
   "medellin_centro",
   "medellin_laureles",
   "medellin_envigado",
-  "medellin_bello",
-  "medellin_itagui",
   "bogota_chapinero",
   "bogota_usaquen",
   "cali_granada",
   "barranquilla_norte",
-  "miami_doral",
-  "miami_hialeah",
-  "miami_kendall",
-  "orlando_international",
+  "miami_beach",
+  "miami_brickell",
   "fort_lauderdale",
+  "orlando_idrive",
+  "tampa_bay",
+  "west_palm_beach",
+  "jacksonville",
 ];
 
 /** Allowed next statuses from the incident lifecycle. */

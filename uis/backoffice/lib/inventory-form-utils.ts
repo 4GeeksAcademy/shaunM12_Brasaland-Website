@@ -45,9 +45,26 @@ export function formatLocationLabel(locationId: number): string {
 export function getSupplierForLocation(
   category: string,
   locationId: number,
+  sku?: string | null,
 ): string {
   const location = getLocationById(locationId);
   const country = location?.country ?? "CO";
+  const alcoholSkus = new Set([
+    "BRS-BEV-016",
+    "BRS-BEV-017",
+    "BRS-BEV-018",
+    "BRS-BEV-019",
+    "BRS-BEV-020",
+    "BRS-BEV-021",
+    "BRS-BEV-022",
+    "BRS-BEV-023",
+    "BRS-BEV-024",
+    "BRS-BEV-025",
+    "BRS-BEV-026",
+  ]);
+  if (sku && alcoholSkus.has(sku)) {
+    return country === "CO" ? "Andes Craft Beverage Co." : "Florida Craft Distributing";
+  }
   if (category === "meat") {
     return country === "CO" ? "Carnes del Valle S.A." : "MiamiMeat Co.";
   }
@@ -66,7 +83,10 @@ export function getSupplierForLocation(
   if (category === "packaging") {
     return country === "CO" ? "Empaques Andinos Ltda." : "PackRight USA";
   }
-  return "Brasaland Facilities Supply";
+  if (category === "cleaning") {
+    return country === "CO" ? "Limpiahogar Profesional" : "CleanPro Florida";
+  }
+  return "Empaques Andinos Ltda.";
 }
 
 /** @deprecated Use getSupplierForLocation with the receiving restaurant id. */

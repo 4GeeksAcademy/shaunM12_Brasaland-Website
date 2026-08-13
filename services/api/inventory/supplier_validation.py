@@ -10,7 +10,7 @@ from .schemas import InboundOrderCreate
 
 INVENTORY_TO_SUPPLIER_CATEGORY: dict[str, str] = {
     "meat": "meat",
-    "seafood": "meat",
+    "seafood": "seafood",
     "produce": "vegetables_and_greens",
     "sauce": "sauces_and_seasonings",
     "beverage": "beverages",
@@ -23,21 +23,48 @@ LOCATION_TO_SUPPLIER_COUNTRY = {
     "US": "USA",
 }
 
-# Demo / legacy inbound labels → canonical supplier directory names.
+# Legacy spreadsheet labels → preferred inventory-aligned directory names.
 SUPPLIER_NAME_ALIASES: dict[str, str] = {
-    "Carnes del Valle S.A.": "Carnes del Valle S.A.S.",
-    "MiamiMeat Co.": "Miami Meat Distributors LLC",
-    "Salsas Artesanales Ltda.": "Condimentos El Sabor",
-    "Pacífico Seafood S.A.": "Frigorífico Antioqueño",
-    "Florida Gulf Seafood Co.": "Miami Meat Distributors LLC",
-    "Empaques Andinos Ltda.": "Empaques y Más",
-    "Frutas del Campo Ltda.": "Verduras La Cosecha",
-    "Sunrise Produce Co.": "Sunshine Produce FL",
-    "Gulf Coast Flavors Inc.": "Latin Flavors Inc.",
-    "Florida Beverage Supply": "Latin Flavors Inc.",
-    "Bebidas Andinas S.A.": "Distribuidora RefriCol",
-    "US Prime Meats LLC": "Miami Meat Distributors LLC",
+    "Carnes del Valle S.A.S.": "Carnes del Valle S.A.",
+    "Miami Meat Distributors LLC": "MiamiMeat Co.",
+    "Miami Meat Co.": "MiamiMeat Co.",
+    "Condimentos El Sabor": "Salsas Artesanales Ltda.",
+    "Frigorífico Antioqueño": "Pacífico Seafood S.A.",
+    "Empaques y Más": "Empaques Andinos Ltda.",
+    "Verduras La Cosecha": "Frutas del Campo Ltda.",
+    "Sunshine Produce FL": "Sunrise Produce Co.",
+    "Latin Flavors Inc.": "Gulf Coast Flavors Inc.",
+    "Distribuidora RefriCol": "Bebidas Andinas S.A.",
+    "US Prime Meats LLC": "MiamiMeat Co.",
 }
+
+# Inventory beverage SKUs that procure from alcohol distributors (draft / wine / cocktails).
+ALCOHOL_INVENTORY_SKUS: frozenset[str] = frozenset(
+    {
+        "BRS-BEV-016",
+        "BRS-BEV-017",
+        "BRS-BEV-018",
+        "BRS-BEV-019",
+        "BRS-BEV-020",
+        "BRS-BEV-021",
+        "BRS-BEV-022",
+        "BRS-BEV-023",
+        "BRS-BEV-024",
+        "BRS-BEV-025",
+        "BRS-BEV-026",
+    }
+)
+
+
+def mapped_supplier_category(
+    ingredient_category: str,
+    *,
+    ingredient_sku: str | None = None,
+) -> str | None:
+    """Map inventory category (and optional SKU) to a supplier directory category."""
+    if ingredient_sku and ingredient_sku in ALCOHOL_INVENTORY_SKUS:
+        return "alcohol"
+    return INVENTORY_TO_SUPPLIER_CATEGORY.get(ingredient_category)
 
 
 class SupplierNotFoundError(ValueError):
@@ -80,6 +107,8 @@ def _validate_supplier_record(
     supplier: SupplierResponse,
     location_id: int,
     ingredient_category: str | None = None,
+    *,
+    ingredient_sku: str | None = None,
 ) -> None:
     expected_country = supplier_country_for_location(location_id)
     if supplier.country != expected_country:
@@ -92,7 +121,10 @@ def _validate_supplier_record(
             f"Supplier '{supplier.name}' is {supplier.status} and cannot receive orders."
         )
     if ingredient_category is not None:
-        mapped = INVENTORY_TO_SUPPLIER_CATEGORY.get(ingredient_category)
+        mapped = mapped_supplier_category(
+            ingredient_category,
+            ingredient_sku=ingredient_sku,
+        )
         if mapped is not None and mapped not in supplier.categories:
             raise SupplierNotFoundError(
                 f"Supplier '{supplier.name}' does not supply category '{ingredient_category}'."
@@ -103,6 +135,7 @@ def resolve_inbound_supplier(
     payload: InboundOrderCreate,
     *,
     ingredient_category: str | None = None,
+    ingredient_sku: str | None = None,
 ) -> tuple[int, str]:
     """Return validated ``(supplier_id, supplier_name_snapshot)`` for a SupplyOrder."""
     supplier: SupplierResponse | None = None
@@ -120,5 +153,6 @@ def resolve_inbound_supplier(
         supplier,
         payload.location_id,
         ingredient_category=ingredient_category,
+        ingredient_sku=ingredient_sku,
     )
     return supplier.id, supplier.name

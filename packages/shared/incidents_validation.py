@@ -26,21 +26,42 @@ LEGACY_STATUS_MAP: dict[str, str] = {
     "closed": "resolved",
 }
 
+# Canonical 14 Brasaland restaurant branch slugs (matches incident manager).
+CANONICAL_BRANCHES: frozenset[str] = frozenset(
+    {
+        "medellin_centro",
+        "medellin_laureles",
+        "medellin_envigado",
+        "bogota_chapinero",
+        "bogota_usaquen",
+        "cali_granada",
+        "barranquilla_norte",
+        "miami_beach",
+        "miami_brickell",
+        "fort_lauderdale",
+        "orlando_idrive",
+        "tampa_bay",
+        "west_palm_beach",
+        "jacksonville",
+    }
+)
+
+# Legacy COL-*/FLA-* codes still accepted for older uploads.
 LEGACY_LOCATION_TO_BRANCH: dict[str, str] = {
     "COL-01": "medellin_centro",
     "COL-02": "medellin_laureles",
     "COL-03": "medellin_envigado",
-    "COL-04": "medellin_bello",
-    "COL-05": "medellin_itagui",
-    "COL-06": "bogota_chapinero",
-    "COL-07": "bogota_usaquen",
-    "COL-08": "cali_granada",
-    "COL-09": "barranquilla_norte",
-    "COL-10": "central",
-    "FLA-01": "miami_doral",
-    "FLA-02": "miami_hialeah",
-    "FLA-03": "miami_kendall",
-    "FLA-04": "orlando_international",
+    "COL-04": "bogota_chapinero",
+    "COL-05": "bogota_usaquen",
+    "COL-06": "cali_granada",
+    "COL-07": "barranquilla_norte",
+    "COL-08": "tampa_bay",
+    "COL-09": "west_palm_beach",
+    "COL-10": "jacksonville",
+    "FLA-01": "miami_beach",
+    "FLA-02": "miami_brickell",
+    "FLA-03": "fort_lauderdale",
+    "FLA-04": "orlando_idrive",
 }
 
 # Original analyzer CSV category codes (pre-transform).
@@ -79,12 +100,22 @@ def normalize_legacy_status(value: str | None) -> str | None:
 
 
 def normalize_legacy_branch(location_id: str | None) -> str | None:
+    """Resolve CSV location_id to a canonical branch slug."""
     if location_id is None:
         return None
-    cleaned = location_id.strip().upper()
+    cleaned = location_id.strip()
     if not cleaned:
         return None
-    return LEGACY_LOCATION_TO_BRANCH.get(cleaned)
+
+    upper = cleaned.upper()
+    mapped = LEGACY_LOCATION_TO_BRANCH.get(upper)
+    if mapped:
+        return mapped
+
+    slug = cleaned.lower().replace("-", "_").replace(" ", "_")
+    if slug in CANONICAL_BRANCHES:
+        return slug
+    return None
 
 
 def parse_legacy_date(value: str | None) -> datetime | None:
@@ -93,5 +124,7 @@ def parse_legacy_date(value: str | None) -> datetime | None:
     cleaned = value.strip()
     if not cleaned:
         return None
-    # CSV format is YYYY-MM-DD; keep it strict and explicit.
+    # Accept date-only or ISO datetime prefixes from analyzer uploads.
+    if "T" in cleaned:
+        cleaned = cleaned.split("T", 1)[0]
     return datetime.strptime(cleaned, "%Y-%m-%d")

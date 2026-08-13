@@ -31,6 +31,7 @@ Support Agent (/agent/query) ──mint token──► MCP :8765/mcp
 - **Incidents:** all support-agent incident ops go through MCP only (no direct `/incidents` from the agent).
 - **Inventory (agent):** still direct HTTP to `/inventory/products` (P24-L5). MCP `query_inventory` is for external clients.
 - **`/support` incident queries** require **both** FastAPI (`:8000`) and this MCP server (`:8765`) running.
+- Portfolio Support showcase (Operations Agent chips) is UI-only; see [context-32](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md). Traces stay server-side.
 
 ## Prerequisites
 
@@ -161,7 +162,7 @@ Documented for support users and external integrators:
 | **One topic per question** | Ask incidents **or** inventory **or** KB policy — not combined (P24-OPT-I) |
 | **Inventory agent path** | Direct HTTP only; MCP inventory is for external clients |
 | **No person/assignee search** | Incident model has no `reported_by` / `assigned_to` field |
-| **Branch vs inventory location** | Incident branches (`miami_doral`) ≠ inventory location ids (1–14) |
+| **Branch vs inventory location** | Incident branches (`miami_beach`, …) align with the 14 restaurant network; inventory uses numeric location ids (1–14) |
 | **List row caps** | Agent generation caps incident/inventory lists at 10 rows in LLM context |
 | **Dual-server dependency** | `/support` incident queries need API + MCP both running |
 | **Fuzzy branch aliases** | Partial names (`Doral` alone) — deferred unless added in a follow-up |

@@ -9,14 +9,17 @@ function formatNumber(value: number): string {
 
 export function DataList({
   title,
+  caption,
   rows,
 }: {
   title: string;
+  caption?: string;
   rows: DataListRow[];
 }): React.JSX.Element {
   return (
     <article className="bo-card">
       <h3 className="bo-eyebrow">{title}</h3>
+      {caption ? <p className="mt-1 text-xs bo-muted">{caption}</p> : null}
 
       {rows.length === 0 ? (
         <p className="mt-4 rounded-md bg-[color:var(--bo-row-bg)] p-3 text-sm bo-muted">No data available.</p>

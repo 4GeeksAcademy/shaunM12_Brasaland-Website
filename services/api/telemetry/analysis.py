@@ -216,3 +216,202 @@ def auth_failure_rate_per_day(
     grouped["total"] = grouped["total"].astype(int)
     grouped["failed"] = grouped["failed"].astype(int)
     return _records(grouped[["date", "total", "failed", "failure_rate"]])
+
+
+WEBSITE_PUBLIC_EVENT_TYPES = [
+    "chatbot_opened",
+    "chatbot_message_sent",
+    "chatbot_error",
+    "pickup_cart_item_added",
+    "pickup_checkout_started",
+    "pickup_checkout_abandoned",
+    "pickup_order_placed",
+    "brasa_points_cta_clicked",
+    "language_switched",
+    "website_section_viewed",
+    "registration_started",
+    "registration_submitted",
+    "registration_failed",
+]
+
+WEBSITE_PICKUP_FUNNEL_STEPS = [
+    "pickup_cart_item_added",
+    "pickup_checkout_started",
+    "pickup_checkout_abandoned",
+    "pickup_order_placed",
+]
+
+
+def _query_website_events(
+    session: Session | None,
+    *,
+    start_date: datetime,
+    end_date: datetime,
+    event_types: list[str] | None = None,
+) -> pd.DataFrame:
+    if session is None:
+        return _empty_events_frame()
+
+    resolved_types = event_types or WEBSITE_PUBLIC_EVENT_TYPES
+    statement = text(
+        """
+        SELECT id, event_type, timestamp, tags
+        FROM telemetry_events
+        WHERE service = 'website'
+          AND event_type IN :event_types
+          AND timestamp >= :start_date
+          AND timestamp < :end_date
+        """
+    ).bindparams(bindparam("event_types", expanding=True))
+    rows = session.execute(
+        statement,
+        {
+            "event_types": resolved_types,
+            "start_date": start_date,
+            "end_date": end_date,
+        },
+    ).mappings().all()
+    if not rows:
+        return _empty_events_frame()
+    return pd.DataFrame(rows)
+
+
+def _empty_website_summary() -> dict[str, int]:
+    summary = {event_type: 0 for event_type in WEBSITE_PUBLIC_EVENT_TYPES}
+    summary["total_events"] = 0
+    return summary
+
+
+def build_website_public_report(
+    start_date: datetime,
+    end_date: datetime,
+    *,
+    session: Session | None,
+) -> dict[str, Any]:
+    """Aggregated public website telemetry for backoffice dashboard (context-30 P30-3)."""
+    frame = _query_website_events(
+        session,
+        start_date=start_date,
+        end_date=end_date,
+    )
+    if frame.empty:
+        return {
+            "summary": _empty_website_summary(),
+            "chat_by_day": [],
+            "pickup_funnel": [
+                {"step": step, "count": 0} for step in WEBSITE_PICKUP_FUNNEL_STEPS
+            ],
+            "events_by_type": [],
+            "language_mix": [],
+            "chatbot_errors_by_kind": [],
+            "sections_viewed": [],
+        }
+
+    frame = _prepare_timestamps(_with_tag_columns(frame))
+
+    summary = {
+        event_type: int(frame["event_type"].eq(event_type).sum())
+        for event_type in WEBSITE_PUBLIC_EVENT_TYPES
+    }
+    summary["total_events"] = int(len(frame))
+
+    chat_frame = frame.loc[
+        frame["event_type"].isin(["chatbot_opened", "chatbot_message_sent"])
+    ]
+    if chat_frame.empty:
+        chat_by_day: list[dict[str, Any]] = []
+    else:
+        chat_pivot = (
+            chat_frame.groupby(["date", "event_type"], as_index=False)
+            .agg(count=("id", "count"))
+            .pivot(index="date", columns="event_type", values="count")
+            .fillna(0)
+            .reset_index()
+        )
+        for column in ("chatbot_opened", "chatbot_message_sent"):
+            if column not in chat_pivot.columns:
+                chat_pivot[column] = 0
+        chat_pivot["chatbot_opened"] = chat_pivot["chatbot_opened"].astype(int)
+        chat_pivot["chatbot_message_sent"] = chat_pivot["chatbot_message_sent"].astype(int)
+        chat_by_day = _records(
+            chat_pivot[["date", "chatbot_opened", "chatbot_message_sent"]]
+        )
+
+    pickup_funnel = [
+        {
+            "step": step,
+            "count": summary[step],
+        }
+        for step in WEBSITE_PICKUP_FUNNEL_STEPS
+    ]
+
+    events_by_type = (
+        frame.groupby("event_type", as_index=False)
+        .agg(count=("id", "count"))
+        .sort_values("count", ascending=False)
+    )
+    events_by_type["count"] = events_by_type["count"].astype(int)
+    events_by_type_records = _records(events_by_type[["event_type", "count"]])
+
+    language_frame = frame.copy()
+    if "tag_language" in language_frame.columns:
+        language_frame["language"] = language_frame["tag_language"]
+    else:
+        language_frame["language"] = None
+    if "tag_to_language" in language_frame.columns:
+        language_frame.loc[
+            language_frame["event_type"].eq("language_switched"),
+            "language",
+        ] = language_frame.loc[
+            language_frame["event_type"].eq("language_switched"),
+            "tag_to_language",
+        ]
+    language_frame = language_frame.dropna(subset=["language"])
+    if language_frame.empty:
+        language_mix: list[dict[str, Any]] = []
+    else:
+        language_grouped = (
+            language_frame.groupby("language", as_index=False)
+            .agg(count=("id", "count"))
+            .sort_values("count", ascending=False)
+        )
+        language_grouped["count"] = language_grouped["count"].astype(int)
+        language_mix = _records(language_grouped.rename(columns={"language": "language"}))
+
+    error_frame = frame.loc[frame["event_type"].eq("chatbot_error")]
+    if error_frame.empty or "tag_error_kind" not in error_frame.columns:
+        chatbot_errors_by_kind: list[dict[str, Any]] = []
+    else:
+        error_grouped = (
+            error_frame.groupby("tag_error_kind", as_index=False)
+            .agg(count=("id", "count"))
+            .sort_values("count", ascending=False)
+        )
+        error_grouped["count"] = error_grouped["count"].astype(int)
+        chatbot_errors_by_kind = _records(
+            error_grouped.rename(columns={"tag_error_kind": "error_kind"})
+        )
+
+    section_frame = frame.loc[frame["event_type"].eq("website_section_viewed")]
+    if section_frame.empty or "tag_section_id" not in section_frame.columns:
+        sections_viewed: list[dict[str, Any]] = []
+    else:
+        section_grouped = (
+            section_frame.groupby("tag_section_id", as_index=False)
+            .agg(count=("id", "count"))
+            .sort_values("count", ascending=False)
+        )
+        section_grouped["count"] = section_grouped["count"].astype(int)
+        sections_viewed = _records(
+            section_grouped.rename(columns={"tag_section_id": "section_id"})
+        )
+
+    return {
+        "summary": summary,
+        "chat_by_day": chat_by_day,
+        "pickup_funnel": pickup_funnel,
+        "events_by_type": events_by_type_records,
+        "language_mix": language_mix,
+        "chatbot_errors_by_kind": chatbot_errors_by_kind,
+        "sections_viewed": sections_viewed,
+    }

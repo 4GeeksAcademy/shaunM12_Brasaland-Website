@@ -13,10 +13,12 @@ import {
   analyzeIncidentFile,
   downloadIncidentResults,
   fetchIncidentManagerSummary,
+  importAnalyzedIncidents,
   listManagedIncidents,
 } from "@/lib/incidents-api";
 import {
   IncidentAnalysisResult,
+  IncidentImportResult,
   IncidentManagerSummary,
   ManagedIncident,
 } from "@/types/incidents";
@@ -34,6 +36,11 @@ export default function IncidentsPage(): React.JSX.Element {
   } = useApiState<IncidentAnalysisResult>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importResult, setImportResult] = useState<IncidentImportResult | null>(
+    null,
+  );
 
   const [incidents, setIncidents] = useState<ManagedIncident[] | null>(null);
   const [listLoading, setListLoading] = useState(true);
@@ -84,6 +91,8 @@ export default function IncidentsPage(): React.JSX.Element {
 
   const handleAnalyze = async (file: File): Promise<void> => {
     setDownloadError(null);
+    setImportError(null);
+    setImportResult(null);
     try {
       await executeAnalyze(() => analyzeIncidentFile(file));
     } catch {
@@ -111,19 +120,40 @@ export default function IncidentsPage(): React.JSX.Element {
     }
   };
 
+  const handleImport = async (): Promise<void> => {
+    setImporting(true);
+    setImportError(null);
+    try {
+      const result = await importAnalyzedIncidents();
+      setImportResult(result);
+      await Promise.all([refreshList(), refreshSummary()]);
+    } catch (caught) {
+      setImportResult(null);
+      setImportError(
+        caught instanceof Error
+          ? caught.message
+          : "Import failed. Please try again.",
+      );
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const canImport =
+    Boolean(analyzerResult) &&
+    !analyzerResult?.schemaError &&
+    (analyzerResult?.validCount ?? 0) > 0;
+
   return (
     <main className="bo-page">
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="bo-header">
-          <p className="bo-eyebrow">
-            Brasaland Incidents
-          </p>
-          <h1 className="mt-2 bo-title">
-            Centralized incident operations
-          </h1>
+          <p className="bo-eyebrow">Incidents</p>
+          <h1 className="mt-2 bo-title">Incident Command</h1>
           <p className="mt-2 max-w-3xl text-sm bo-muted">
-            Manage live incidents and analyze historical CSV uploads in one place for
-            Felipe and the operations team.
+            Manage live tickets by branch and status. Use CSV quality check to
+            validate historical exports, then optionally import valid rows into
+            the list (duplicates are skipped).
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2">
@@ -136,7 +166,7 @@ export default function IncidentsPage(): React.JSX.Element {
                   : "border-[color:var(--bo-tab-idle-border)] bo-muted hover:border-[color:var(--bo-accent-border)]"
               }`}
             >
-              Manager
+              Live tickets
             </button>
             <button
               type="button"
@@ -147,7 +177,7 @@ export default function IncidentsPage(): React.JSX.Element {
                   : "border-[color:var(--bo-tab-idle-border)] bo-muted hover:border-[color:var(--bo-accent-border)]"
               }`}
             >
-              File analyzer
+              CSV quality check
             </button>
           </div>
         </header>
@@ -191,24 +221,59 @@ export default function IncidentsPage(): React.JSX.Element {
 
             {analyzerResult ? (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <p className="text-sm bo-muted">
                     Last analyzed file:{" "}
                     <span className="font-semibold text-[color:var(--bo-heading)]">
                       {analyzerResult.sourcePath ?? "Unknown file"}
                     </span>
+                    {" · "}
+                    {analyzerResult.validCount} valid / {analyzerResult.invalidCount}{" "}
+                    invalid
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleDownload();
-                    }}
-                    disabled={downloading}
-                    className="bo-btn-primary rounded-xl px-4 py-2 text-sm normal-case tracking-normal disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {downloading ? "Preparing download..." : "Download results CSV"}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleImport();
+                      }}
+                      disabled={importing || !canImport}
+                      className="bo-btn-primary rounded-xl px-4 py-2 text-sm normal-case tracking-normal disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {importing
+                        ? "Importing…"
+                        : "Import valid rows into list"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleDownload();
+                      }}
+                      disabled={downloading}
+                      className="rounded-xl border border-[color:var(--bo-card-border)] bg-[color:var(--bo-card)] px-4 py-2 text-sm font-semibold text-[color:var(--bo-heading)] transition hover:border-[color:var(--bo-accent-border)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {downloading ? "Preparing download..." : "Download results CSV"}
+                    </button>
+                  </div>
                 </div>
+                <p className="text-xs bo-muted">
+                  Import adds only valid rows to Live tickets. Rows already imported
+                  (same incident id) are skipped — no duplicates.
+                </p>
+                {importResult ? (
+                  <p className="text-sm text-[color:var(--bo-heading)]">
+                    Import finished: {importResult.inserted} inserted,{" "}
+                    {importResult.skipped_duplicates} skipped (already present),{" "}
+                    {importResult.failed} failed.
+                  </p>
+                ) : null}
+                {importError ? (
+                  <ErrorState
+                    message={importError}
+                    onRetry={() => void handleImport()}
+                    showHomeLink={false}
+                  />
+                ) : null}
                 {downloadError ? (
                   <ErrorState
                     message={downloadError}

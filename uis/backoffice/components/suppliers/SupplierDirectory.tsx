@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import ErrorState from "@/components/ui/ErrorState";
 import {
   CATEGORY_LABELS,
-  COUNTRY_OPTIONS,
-  EMPTY_SUPPLIER_FORM,
+  MARKET_TABS,
   SUPPLIER_CATEGORIES,
   SupplierCreateInput,
   currencyForCountry,
+  emptySupplierFormForCountry,
   formatCategoryList,
-  formatSupplierRate,
+  formatContractRate,
+  rateUnitForCategories,
 } from "@/lib/supplier-constants";
 import { Supplier, SupplierCategory, SupplierCountry, SupplierStatus } from "@/types/suppliers";
 
@@ -20,9 +21,9 @@ interface SupplierDirectoryProps {
   loading: boolean;
   error: string | null;
   onRetry?: () => void;
-  countryFilter: string;
+  market: SupplierCountry;
   categoryFilter: string;
-  onCountryFilterChange: (value: string) => void;
+  onMarketChange: (value: SupplierCountry) => void;
   onCategoryFilterChange: (value: string) => void;
   onCreate: (payload: SupplierCreateInput) => Promise<void>;
   onUpdateRate: (supplierId: number, rate: number) => Promise<void>;
@@ -49,26 +50,35 @@ export default function SupplierDirectory({
   loading,
   error,
   onRetry,
-  countryFilter,
+  market,
   categoryFilter,
-  onCountryFilterChange,
+  onMarketChange,
   onCategoryFilterChange,
   onCreate,
   onUpdateRate,
   onToggleStatus,
 }: SupplierDirectoryProps): React.JSX.Element {
-  const [form, setForm] = useState<SupplierCreateInput>(EMPTY_SUPPLIER_FORM);
+  const [form, setForm] = useState<SupplierCreateInput>(() =>
+    emptySupplierFormForCountry(market),
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rateDrafts, setRateDrafts] = useState<Record<number, string>>({});
   const [rowBusyId, setRowBusyId] = useState<number | null>(null);
 
+  useEffect(() => {
+    setForm(emptySupplierFormForCountry(market));
+  }, [market]);
+
   const visibleCountLabel = useMemo(() => {
     if (loading) {
-      return "Loading suppliers...";
+      return "Loading suppliers…";
     }
-    return `${suppliers.length} supplier${suppliers.length === 1 ? "" : "s"} shown`;
-  }, [loading, suppliers.length]);
+    const marketLabel = market === "USA" ? "United States" : market;
+    return `${suppliers.length} supplier${suppliers.length === 1 ? "" : "s"} · ${marketLabel}`;
+  }, [loading, market, suppliers.length]);
+
+  const formUnit = rateUnitForCategories(form.categories);
 
   const toggleCategory = (category: SupplierCategory): void => {
     setForm((current) => {
@@ -99,7 +109,7 @@ export default function SupplierDirectory({
     setSubmitting(true);
     try {
       await onCreate(form);
-      setForm(EMPTY_SUPPLIER_FORM);
+      setForm(emptySupplierFormForCountry(market));
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : "Could not register supplier");
     } finally {
@@ -138,24 +148,25 @@ export default function SupplierDirectory({
 
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 bo-card-lg md:grid-cols-2">
-        <label className="text-sm text-[color:var(--bo-fg)]">
-          Filter by country
-          <select
-            value={countryFilter}
-            onChange={(event) => onCountryFilterChange(event.target.value)}
-            className="mt-1 w-full rounded-xl border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-3 py-2 text-[color:var(--bo-fg)] outline-none transition focus:border-[color:var(--bo-focus-border)] focus:ring-4 focus:ring-[color:var(--bo-focus-ring)]"
-          >
-            <option value="">All countries</option>
-            {COUNTRY_OPTIONS.map((country) => (
-              <option key={country} value={country}>
-                {country}
-              </option>
-            ))}
-          </select>
-        </label>
+      <section className="bo-card-lg space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {MARKET_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onMarketChange(tab.id)}
+              className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] ${
+                market === tab.id
+                  ? "border-[color:var(--bo-accent)] bg-[color:var(--bo-tab-active-bg)] text-[color:var(--bo-heading)]"
+                  : "border-[color:var(--bo-tab-idle-border)] bo-muted hover:border-[color:var(--bo-accent-border)]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-        <label className="text-sm text-[color:var(--bo-fg)]">
+        <label className="block max-w-md text-sm text-[color:var(--bo-fg)]">
           Filter by category
           <select
             value={categoryFilter}
@@ -174,6 +185,9 @@ export default function SupplierDirectory({
 
       <section className="bo-card-lg">
         <h2 className="bo-subtitle">Register supplier</h2>
+        <p className="mt-1 text-xs bo-muted">
+          New vendors default to the {market === "USA" ? "United States" : "Colombia"} market.
+        </p>
         <form className="mt-4 grid gap-4 md:grid-cols-2" onSubmit={handleSubmit}>
           <label className="text-sm text-[color:var(--bo-fg)] md:col-span-2">
             Name
@@ -192,9 +206,9 @@ export default function SupplierDirectory({
               onChange={(event) => handleCountryChange(event.target.value as SupplierCountry)}
               className="mt-1 w-full rounded-xl border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-3 py-2 text-[color:var(--bo-fg)]"
             >
-              {COUNTRY_OPTIONS.map((country) => (
-                <option key={country} value={country}>
-                  {country}
+              {MARKET_TABS.map((tab) => (
+                <option key={tab.id} value={tab.id}>
+                  {tab.label}
                 </option>
               ))}
             </select>
@@ -218,7 +232,7 @@ export default function SupplierDirectory({
           </label>
 
           <label className="text-sm text-[color:var(--bo-fg)]">
-            Rate per unit ({form.currency})
+            Contract rate ({form.currency} / {formUnit})
             <input
               required
               type="number"
@@ -233,6 +247,9 @@ export default function SupplierDirectory({
               }
               className="mt-1 w-full rounded-xl border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-3 py-2 text-[color:var(--bo-fg)]"
             />
+            <span className="mt-1 block text-xs bo-muted">
+              Amount in {form.currency} for this supplier’s usual unit (depends on category).
+            </span>
           </label>
 
           <label className="text-sm text-[color:var(--bo-fg)]">
@@ -312,7 +329,7 @@ export default function SupplierDirectory({
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Country</th>
                 <th className="px-4 py-3">Categories</th>
-                <th className="px-4 py-3">Rate</th>
+                <th className="px-4 py-3">Contract rate</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Actions</th>
               </tr>
@@ -320,6 +337,7 @@ export default function SupplierDirectory({
             <tbody>
               {suppliers.map((supplier) => {
                 const busy = rowBusyId === supplier.id;
+                const unit = rateUnitForCategories(supplier.categories);
                 return (
                   <tr key={supplier.id} className="border-t border-[color:var(--bo-row-border)]">
                     <td className="px-4 py-3 font-medium text-[color:var(--bo-fg)]">
@@ -335,23 +353,31 @@ export default function SupplierDirectory({
                       {formatCategoryList(supplier.categories)}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          min="0.01"
-                          step="0.01"
-                          value={rateDrafts[supplier.id] ?? String(supplier.rate_per_unit)}
-                          onChange={(event) =>
-                            setRateDrafts((current) => ({
-                              ...current,
-                              [supplier.id]: event.target.value,
-                            }))
-                          }
-                          className="w-28 rounded-lg border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-2 py-1 text-[color:var(--bo-fg)]"
-                        />
-                        <span className="text-xs bo-muted">
-                          {formatSupplierRate(supplier.rate_per_unit, supplier.currency)}
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm text-[color:var(--bo-fg)]">
+                          {formatContractRate(
+                            supplier.rate_per_unit,
+                            supplier.currency,
+                            supplier.categories,
+                          )}
                         </span>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            aria-label={`Update contract rate for ${supplier.name}`}
+                            value={rateDrafts[supplier.id] ?? String(supplier.rate_per_unit)}
+                            onChange={(event) =>
+                              setRateDrafts((current) => ({
+                                ...current,
+                                [supplier.id]: event.target.value,
+                              }))
+                            }
+                            className="w-28 rounded-lg border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-2 py-1 text-[color:var(--bo-fg)]"
+                          />
+                          <span className="text-xs bo-muted">{supplier.currency}/{unit}</span>
+                        </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -383,7 +409,7 @@ export default function SupplierDirectory({
               {!loading && suppliers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center bo-muted">
-                    No suppliers match the current filters.
+                    No suppliers in this market for the current filters.
                   </td>
                 </tr>
               ) : null}

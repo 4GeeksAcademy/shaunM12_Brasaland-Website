@@ -1,54 +1,37 @@
 # Brasaland Backoffice
 
-App interna Next.js + TypeScript (incidentes, proveedores, inventario, reporting, …).
+App interna Next.js + TypeScript (incidentes, proveedores, inventario, reporting, knowledge, support, RFP, analytics).
 
-> Visión general: [../../README.es.md](../../README.es.md) · API: [../../services/api/README.md](../../services/api/README.md) · Convenciones de rutas: [context-22](../../memory-bank/historical-reference/context-22-route-conventions.md) · Inglés: [README.md](./README.md)
+> Visión general: [../../README.es.md](../../README.es.md) · API: [../../services/api/README.md](../../services/api/README.md) · Inglés: [README.md](./README.md) · Pulido portfolio: [../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md)
 
 ## Rutas principales
 
 | Ruta | Propósito |
 | ---- | --------- |
 | `/` | Pipeline de talento (tracker 4Geeks) |
-| `/candidates/[id]` | Detalle de candidato |
-| `/data-processing` | Dashboard Milestone 2 (`src/`) |
-| `/registration-analytics` | Analítica de registros Brasa Points |
-| `/incidents`, `/incidents/[id]` | Gestor de incidentes + detalle |
-| `/suppliers`, `/suppliers/[id]` | Directorio y detalle de proveedores |
-| `/inventory` | Redirige a `/inventory/products` |
-| `/inventory/products`, `/inventory/orders/*` | Stock, entradas/salidas e historial |
-| `/reporting` | KPIs semanales (`task_id` vía Celery — ver README API) |
-| `/knowledge` | Consulta RAG + reindex (requiere Qdrant) |
-| `/account/profile`, `/account/users` | Perfil y usuarios (admin) |
-| `/login`, `/register`, `/forgot-password`, … | Auth público |
-
-Las páginas que llaman a la API necesitan FastAPI en **`http://127.0.0.1:8000`**. Sitio público aparte: `uis/website` (puerto 3001 habitual).
+| `/registration-analytics` | Brasa Points — datos en vivo vía `GET /registrations` |
+| `/website-analytics` | Telemetría sitio público — chat, pickup, CTAs, registro |
+| `/operations-analytics` | Analytics de operaciones — consumo, quiebres, merma, auth |
+| `/incidents`, `/suppliers`, `/inventory/*` | Ops core (M5–M6); Stock Control con filtros |
+| `/reporting` | KPIs semanales + pipeline Celery |
+| `/knowledge` | Base de conocimiento (manuales RAG) + reindex (Qdrant) |
+| `/support` | **Operations Agent** — chat WebSocket + chips showcase (Qdrant + MCP) |
+| `/rfp`, `/rfp/[id]` | Proposal Intake + workspace + feed SSE |
+| `/login`, `/register`, … | Auth staff (no confundir con `/register` del sitio público) |
 
 ## Desarrollo
 
+Ver [README.md](./README.md) (inglés) para terminales API, Redis/Celery, MCP y tabla de proxies.
+
 ```bash
-# Terminal 1 — API
-npm run api:install && npm run api:dev
-
-# Terminal 2 — Redis + worker Celery (para encolar el pipeline de reporting)
-docker compose up -d redis
-cd services/api && uv run celery -A celery_app worker --loglevel=info
-
-# Terminal 3 — backoffice
-cp ../../.env.example ../../.env
-cd uis/backoffice && npm install && npm run dev
+npm run api:dev
+cd uis/backoffice && npm run dev    # http://localhost:3000
+cd uis/website && npm run dev       # http://localhost:3001 (app aparte)
 ```
 
-Variables desde el `.env` de la **raíz** del repo. Ver [README.md](./README.md) en inglés para la lista completa.
+Proxies incluyen `/api/registrations/*`, `/api/telemetry/*`, `/api/rfp/*`, `/api/agent/*`.
 
-### Proxy API
-
-El backoffice reescribe `/api/<dominio>/*` hacia FastAPI (`/incidents`, `/suppliers`, `/inventory`, `/reporting`, `/knowledge`, `/telemetry`, `/tasks`). Auth: `/auth/*`, `/users/*`. Variable: `BACKOFFICE_API_PROXY_TARGET`. Overrides opcionales: `NEXT_PUBLIC_*_API_BASE_URL` (incl. `NEXT_PUBLIC_KNOWLEDGE_API_BASE_URL`).
-
-### Parámetros de consulta
-
-- **URLs del navegador:** camelCase (`?productId=7&locationId=3`).
-- **Llamadas FastAPI:** snake_case (`?location_id=3`, `?week_start=2026-07-21`).
-- Helpers en `lib/query-params.ts`; mapeo en los clientes API de `lib/`.
+Datos demo seguros: `npm run demo:seed` (raíz del monorepo). Justificación del pulido: [context-32](../../memory-bank/historical-reference/context-32-backoffice-portfolio-polish.md).
 
 ## Build
 

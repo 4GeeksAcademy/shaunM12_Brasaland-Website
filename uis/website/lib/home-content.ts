@@ -16,6 +16,7 @@ export interface TranslationDictionary {
   navContact: string;
   navOpenMenu: string;
   navCloseMenu: string;
+  staffLogin: string;
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -94,6 +95,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     navContact: "Contact",
     navOpenMenu: "Open navigation menu",
     navCloseMenu: "Close navigation menu",
+    staffLogin: "Staff login",
     heroEyebrow: "Brasaland Digital",
     heroTitle: "The taste of the grill, in every bite",
     heroSubtitle:
@@ -138,7 +140,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     menuValue3: "Fresh",
     menuValue4: "Together",
     menuCta: "View full menu",
-    menuTeaserLine: "9 categories · grill, seafood, bowls & more",
+    menuTeaserLine: "12 categories · grill, seafood, beer, wine & more",
     menuBackToHome: "Back to home",
     pointsEyebrow: "Loyalty, served fresh",
     pointsTitle: "Brasa Points",
@@ -154,7 +156,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     contactColombiaLabel: "Colombia:",
     contactFloridaLabel: "Florida:",
     orderNotice:
-      "Want to place an order? Call your favorite location or visit us directly. Online ordering coming soon!",
+      "Mock pickup ordering is available on this website. Delivery and the mobile app are coming soon — you can also call your favorite location or visit in person.",
     footerCopyright: "© 2025 Brasaland. All rights reserved.",
     footerTagline: "Medellin to Florida, always around the fire.",
     socialNav: "Social media",
@@ -175,6 +177,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     navContact: "Contacto",
     navOpenMenu: "Abrir menu de navegacion",
     navCloseMenu: "Cerrar menu de navegacion",
+    staffLogin: "Acceso personal",
     heroEyebrow: "Brasaland Digital",
     heroTitle: "El sabor de la parrilla, en cada bocado",
     heroSubtitle:
@@ -219,7 +222,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     menuValue3: "Frescura",
     menuValue4: "Juntos",
     menuCta: "Ver menu completo",
-    menuTeaserLine: "9 categorias · parrilla, mar, bowls y mas",
+    menuTeaserLine: "12 categorias · parrilla, mar, cerveza, vino y mas",
     menuBackToHome: "Volver al inicio",
     pointsEyebrow: "Lealtad, siempre fresca",
     pointsTitle: "Brasa Points",
@@ -235,7 +238,7 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     contactColombiaLabel: "Colombia:",
     contactFloridaLabel: "Florida:",
     orderNotice:
-      "Quieres hacer un pedido? Llama a tu sede favorita o visitanos directamente. Pedidos en linea proximamente.",
+      "El pickup simulado esta disponible en este sitio web. Delivery y la app movil estan proximamente — tambien puedes llamar a tu sede favorita o visitarnos en persona.",
     footerCopyright: "© 2025 Brasaland. Todos los derechos reservados.",
     footerTagline: "De Medellin a Florida, siempre alrededor del fuego.",
     socialNav: "Redes sociales",

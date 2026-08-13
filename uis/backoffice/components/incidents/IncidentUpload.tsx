@@ -54,7 +54,10 @@ export default function IncidentUpload({
         }}
       >
         <p className="text-sm font-semibold text-[color:var(--bo-heading)]">Drag and drop your incident CSV here</p>
-        <p className="mt-2 text-xs bo-muted">or choose a file from your computer</p>
+        <p className="mt-2 text-xs bo-muted">
+          Validates rows and scores — does not change the live ticket list until you
+          import.
+        </p>
         <button
           type="button"
           disabled={disabled}

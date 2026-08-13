@@ -14,16 +14,17 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
+from typing import Any, Literal
 
 from openai import OpenAI
 
 from data.process.rag import (
-    _collection_name,
     _load_env,
     _qdrant_url,
+    customer_collection_name,
     embed,
     get_qdrant_client,
+    staff_collection_name,
 )
 from data.pipelines.prompt_security import (
     SYSTEM_PROMPT,
@@ -32,6 +33,9 @@ from data.pipelines.prompt_security import (
 )
 
 logger = logging.getLogger(__name__)
+
+Audience = Literal["customer", "staff"]
+SupportedLanguage = Literal["en", "es"]
 
 DEFAULT_TOP_K = 5
 # Tuned for pplx-embed cosine scores on this corpus (context-21 L6).
@@ -86,16 +90,64 @@ def generation_client() -> OpenAI:
     return OpenAI(base_url=base_url, api_key=api_key)
 
 
+def resolve_collection_name(
+    *,
+    collection_name: str | None = None,
+    audience: Audience | None = None,
+) -> str:
+    """Resolve Qdrant collection for staff vs customer retrieval."""
+    if collection_name:
+        return collection_name.strip()
+    if audience == "customer":
+        return customer_collection_name()
+    if audience == "staff":
+        return staff_collection_name()
+    return staff_collection_name()
+
+
+def _build_retrieve_filter(
+    *,
+    language: str | None,
+    audience: Audience | None,
+) -> Any | None:
+    from qdrant_client.http import models as qmodels
+
+    must: list[qmodels.FieldCondition] = []
+    if language:
+        must.append(
+            qmodels.FieldCondition(
+                key="language",
+                match=qmodels.MatchValue(value=language),
+            )
+        )
+    if audience:
+        must.append(
+            qmodels.FieldCondition(
+                key="audience",
+                match=qmodels.MatchValue(value=audience),
+            )
+        )
+    if not must:
+        return None
+    return qmodels.Filter(must=must)
+
+
 def retrieve(
     query: str,
     *,
     k: int = DEFAULT_TOP_K,
     min_score: float | None = None,
+    collection_name: str | None = None,
+    language: str | None = None,
+    audience: Audience | None = None,
 ) -> list[dict[str, Any]]:
     """Embed ``query``, search Qdrant top-k, drop hits below ``min_score``.
 
     Returns payload dicts plus ``score`` (L10). Never returns raw Qdrant SDK objects.
     May return fewer than ``k`` results (or zero).
+
+    Optional ``collection_name``, ``language``, and ``audience`` support the
+    customer/staff split (context-29 D2, D13).
     """
     if not query or not query.strip():
         raise ValueError("retrieve() requires a non-empty query")
@@ -108,12 +160,18 @@ def retrieve(
 
     vector = embed(query.strip())
     client = get_qdrant_client(_qdrant_url())
+    target_collection = resolve_collection_name(
+        collection_name=collection_name,
+        audience=audience,
+    )
+    query_filter = _build_retrieve_filter(language=language, audience=audience)
     response = client.query_points(
-        collection_name=_collection_name(),
+        collection_name=target_collection,
         query=vector,
         limit=top_k,
         score_threshold=threshold,
         with_payload=True,
+        query_filter=query_filter,
     )
     hits = response.points
 
@@ -162,8 +220,28 @@ def assemble_context(chunks: list[dict[str, Any]]) -> str:
     return "\n\n".join(blocks)
 
 
-def refusal_message() -> str:
-    """Honest refusal when no chunk clears ``min_score`` (context-21 S5, P25-L4c)."""
+def refusal_message(
+    *,
+    audience: Audience = "staff",
+    language: SupportedLanguage = "en",
+) -> str:
+    """Honest refusal when no chunk clears ``min_score`` (context-21 S5, P25-L4c, P29-4)."""
+    if audience == "customer":
+        try:
+            from customer_chat.guardrails.messages import customer_refusal_message
+
+            return customer_refusal_message(language)
+        except ImportError:
+            if language == "es":
+                return (
+                    "No tengo suficiente informacion en las guias para clientes de Brasaland "
+                    "para responder eso con confianza."
+                )
+            return (
+                "I don't have enough information in Brasaland's guest guides to answer that "
+                "reliably."
+            )
+
     return (
         "I don't have enough information in Brasaland's official knowledge base "
         "to answer that reliably. Please rephrase, or check the loyalty, allergen, "
@@ -216,10 +294,11 @@ def query(question: str) -> str:
         question.strip(),
         k=_default_top_k(),
         min_score=_default_min_score(),
+        audience="staff",
     )
 
     if not chunks:
         logger.info("query() empty retrieval — returning honest refusal")
-        return refusal_message()
+        return refusal_message(audience="staff")
 
     return generate_answer(question, assemble_context(chunks))

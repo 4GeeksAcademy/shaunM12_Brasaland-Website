@@ -10,7 +10,8 @@ import {
   CATEGORY_LABELS,
   STATUS_LABELS,
   formatCategoryList,
-  formatSupplierRate,
+  formatContractRate,
+  rateUnitForCategories,
 } from "@/lib/supplier-constants";
 import {
   deleteSupplier,
@@ -155,8 +156,9 @@ export default function SupplierDetailPage(): React.JSX.Element {
             href="/suppliers"
             className="text-sm font-semibold text-[color:var(--bo-accent)] transition hover:text-[color:var(--bo-accent-muted)]"
           >
-            ← Back to directory
+            ← Back to supplier directory
           </Link>
+          <p className="mt-4 bo-eyebrow">Procurement</p>
         </header>
 
         {loading ? <LoadingState label="Loading supplier..." /> : null}
@@ -226,10 +228,11 @@ export default function SupplierDetailPage(): React.JSX.Element {
             </section>
 
             <section className="bo-card-lg">
-              <h2 className="bo-subtitle">Rate & status</h2>
+              <h2 className="bo-subtitle">Contract rate &amp; status</h2>
               <div className="mt-4 flex flex-wrap items-end gap-3">
                 <label className="text-sm text-[color:var(--bo-fg)]">
-                  Rate per unit ({supplier.currency})
+                  Contract rate ({supplier.currency} /{" "}
+                  {rateUnitForCategories(supplier.categories)})
                   <input
                     type="number"
                     min="0.01"
@@ -239,9 +242,17 @@ export default function SupplierDetailPage(): React.JSX.Element {
                     disabled={busy}
                     className="mt-1 block w-40 rounded-xl border border-[color:var(--bo-input-border)] bg-[color:var(--bo-input-bg)] px-3 py-2 text-[color:var(--bo-fg)]"
                   />
+                  <span className="mt-1 block text-xs bo-muted">
+                    Amount in {supplier.currency} for this supplier’s usual unit.
+                  </span>
                 </label>
                 <p className="pb-2 text-sm bo-muted">
-                  Current: {formatSupplierRate(supplier.rate_per_unit, supplier.currency)}
+                  Current:{" "}
+                  {formatContractRate(
+                    supplier.rate_per_unit,
+                    supplier.currency,
+                    supplier.categories,
+                  )}
                 </p>
                 <button
                   type="button"

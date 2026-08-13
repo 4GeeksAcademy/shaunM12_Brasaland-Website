@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #64748b; }
+      .group-label { font-size: 13px; font-weight: 600; fill: #334155; }
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; rx: 8; }
+      .source-box { fill: #f0f9ff; stroke: #38bdf8; }
+      .kb-box { fill: #f0fdf4; stroke: #4ade80; }
+      .db-box { fill: #faf5ff; stroke: #c084fc; stroke-width: 2; }
+      .app-box { fill: #fff7ed; stroke: #fb923c; stroke-width: 2; }
+      .label { font-size: 12px; fill: #1e293b; text-anchor: middle; }
+      .small { font-size: 11px; fill: #475569; text-anchor: middle; }
+      .edge-label { font-size: 10px; fill: #64748b; }
+      .group-bg { fill: none; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+    </style>
+  </defs>
+
+  <text x="460" y="28" class="title" text-anchor="middle">Brasaland RAG architecture (P29-4 / P29-5)</text>
+  <text x="460" y="48" class="subtitle" text-anchor="middle">Guest vs staff corpora, two Qdrant collections, language + audience filters at retrieve</text>
+
+  <!-- Authoritative sources -->
+  <rect x="30" y="70" width="250" height="150" class="group-bg"/>
+  <text x="45" y="92" class="group-label">Authoritative sources</text>
+  <rect x="55" y="105" width="200" height="34" class="box source-box"/>
+  <text x="155" y="127" class="label">brasaland-menu.ts</text>
+  <rect x="55" y="148" width="200" height="34" class="box source-box"/>
+  <text x="155" y="170" class="label">restaurant_locations.py</text>
+  <rect x="55" y="191" width="200" height="34" class="box source-box"/>
+  <text x="155" y="213" class="label">menu-ingredient-map.md</text>
+
+  <!-- Knowledge base -->
+  <rect x="310" y="70" width="280" height="220" class="group-bg"/>
+  <text x="325" y="92" class="group-label">Knowledge base</text>
+  <rect x="335" y="105" width="230" height="36" class="box kb-box"/>
+  <text x="450" y="128" class="label">customer/en  12 docs</text>
+  <rect x="335" y="152" width="230" height="36" class="box kb-box"/>
+  <text x="450" y="175" class="label">customer/es  12 docs</text>
+  <rect x="335" y="199" width="230" height="36" class="box kb-box"/>
+  <text x="450" y="222" class="label">staff/en  4 manuals</text>
+  <rect x="335" y="246" width="230" height="36" class="box kb-box"/>
+  <text x="450" y="269" class="label">staff/es  4 manuals</text>
+
+  <!-- Qdrant -->
+  <rect x="620" y="70" width="270" height="220" class="group-bg"/>
+  <text x="635" y="92" class="group-label">Qdrant</text>
+  <ellipse cx="755" cy="155" rx="115" ry="42" class="db-box"/>
+  <text x="755" y="148" class="label">brasaland_knowledge_customer</text>
+  <text x="755" y="165" class="small">QDRANT_COLLECTION_CUSTOMER</text>
+  <ellipse cx="755" cy="255" rx="115" ry="42" class="db-box"/>
+  <text x="755" y="248" class="label">brasaland_knowledge_staff</text>
+  <text x="755" y="265" class="small">QDRANT_COLLECTION_STAFF</text>
+
+  <!-- Apps -->
+  <rect x="310" y="360" width="580" height="220" class="group-bg"/>
+  <text x="325" y="382" class="group-label">Runtime retrieval</text>
+  <rect x="500" y="410" width="180" height="56" class="box app-box"/>
+  <text x="590" y="435" class="label">Customer graph</text>
+  <text x="590" y="453" class="small">website chatbot</text>
+  <rect x="690" y="490" width="180" height="56" class="box app-box"/>
+  <text x="780" y="515" class="label">Support Agent /</text>
+  <text x="780" y="533" class="label">Knowledge API</text>
+
+  <!-- Arrows: sources to customer KB -->
+  <line x1="255" y1="122" x2="333" y2="123" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="255" y1="165" x2="333" y2="170" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="255" y1="208" x2="333" y2="217" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- KB customer to Qdrant customer -->
+  <line x1="565" y1="123" x2="638" y2="140" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="565" y1="170" x2="638" y2="155" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="600" y="132" class="edge-label">setup audience=customer</text>
+
+  <!-- KB staff to Qdrant staff -->
+  <line x1="565" y1="217" x2="638" y2="245" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="565" y1="264" x2="638" y2="258" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="600" y="248" class="edge-label">setup audience=staff</text>
+
+  <!-- Qdrant customer to Customer graph -->
+  <path d="M 755 197 L 755 280 L 590 280 L 590 408" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="680" y="272" class="edge-label">retrieve: audience=customer, language=en or es</text>
+
+  <!-- Qdrant staff to Support -->
+  <path d="M 755 297 L 755 340 L 780 340 L 780 488" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="820" y="335" class="edge-label">retrieve: audience=staff</text>
+</svg>

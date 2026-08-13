@@ -1,12 +1,27 @@
+"use client";
+
 import Image from "next/image";
 
-import type { TranslationDictionary } from "@/lib/home-content";
+import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
+import { currentPagePath, track } from "@/lib/telemetry";
+
+const REGISTER_CTA_TARGET = "/register";
 
 interface HeroSectionProps {
   content: TranslationDictionary;
+  language: SupportedLanguage;
 }
 
-export function HeroSection({ content }: HeroSectionProps): React.JSX.Element {
+export function HeroSection({ content, language }: HeroSectionProps): React.JSX.Element {
+  function handlePrimaryCtaClick(): void {
+    track("brasa_points_cta_clicked", {
+      page_path: currentPagePath(),
+      language,
+      cta_target: REGISTER_CTA_TARGET,
+      section_id: "hero",
+    });
+  }
+
   return (
     <section id="home" className="hero relative" aria-labelledby="hero-heading">
       <Image
@@ -25,7 +40,7 @@ export function HeroSection({ content }: HeroSectionProps): React.JSX.Element {
         </h1>
         <p className="hero-copy">{content.heroSubtitle}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href="/application.html" className="button-primary">
+          <a href={REGISTER_CTA_TARGET} className="button-primary" onClick={handlePrimaryCtaClick}>
             {content.heroCta}
             <span aria-hidden="true">→</span>
           </a>

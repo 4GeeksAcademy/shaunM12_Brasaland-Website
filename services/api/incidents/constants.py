@@ -25,40 +25,39 @@ _ensure_repo_root_on_path()
 
 from packages.shared.incidents_validation import LEGACY_CATEGORY_MAP, LEGACY_STATUS_MAP
 
+# Aligns with packages/shared/restaurant_locations.py (ids 1–14).
 BRANCH_VALUES: tuple[str, ...] = (
-    "central",
     "medellin_centro",
     "medellin_laureles",
     "medellin_envigado",
-    "medellin_bello",
-    "medellin_itagui",
     "bogota_chapinero",
     "bogota_usaquen",
     "cali_granada",
     "barranquilla_norte",
-    "miami_doral",
-    "miami_hialeah",
-    "miami_kendall",
-    "orlando_international",
+    "miami_beach",
+    "miami_brickell",
     "fort_lauderdale",
+    "orlando_idrive",
+    "tampa_bay",
+    "west_palm_beach",
+    "jacksonville",
 )
 
 BRANCH_LABELS: dict[str, str] = {
-    "central": "Central (Medellin / Miami)",
-    "medellin_centro": "Medellin Centro",
-    "medellin_laureles": "Medellin Laureles",
-    "medellin_envigado": "Medellin Envigado",
-    "medellin_bello": "Medellin Bello",
-    "medellin_itagui": "Medellin Itagui",
-    "bogota_chapinero": "Bogota Chapinero",
-    "bogota_usaquen": "Bogota Usaquen",
-    "cali_granada": "Cali Granada",
-    "barranquilla_norte": "Barranquilla Norte",
-    "miami_doral": "Miami Doral",
-    "miami_hialeah": "Miami Hialeah",
-    "miami_kendall": "Miami Kendall",
-    "orlando_international": "Orlando International Drive",
-    "fort_lauderdale": "Fort Lauderdale",
+    "medellin_centro": "Brasaland Medellín Centro",
+    "medellin_laureles": "Brasaland Medellín Laureles",
+    "medellin_envigado": "Brasaland Medellín Envigado",
+    "bogota_chapinero": "Brasaland Bogotá Chapinero",
+    "bogota_usaquen": "Brasaland Bogotá Usaquén",
+    "cali_granada": "Brasaland Cali Granada",
+    "barranquilla_norte": "Brasaland Barranquilla Norte",
+    "miami_beach": "Brasaland Miami Beach",
+    "miami_brickell": "Brasaland Miami Brickell",
+    "fort_lauderdale": "Brasaland Fort Lauderdale",
+    "orlando_idrive": "Brasaland Orlando I-Drive",
+    "tampa_bay": "Brasaland Tampa Bay",
+    "west_palm_beach": "Brasaland West Palm Beach",
+    "jacksonville": "Brasaland Jacksonville",
 }
 
 CATEGORY_VALUES: tuple[str, ...] = (
@@ -71,6 +70,17 @@ CATEGORY_VALUES: tuple[str, ...] = (
     "delivery_issue",
     "other",
 )
+
+CATEGORY_LABELS: dict[str, str] = {
+    "equipment_failure": "Equipment failure",
+    "supply_issue": "Supply issue",
+    "customer_complaint": "Customer complaint",
+    "staff_issue": "Staff issue",
+    "facility_issue": "Facility issue",
+    "pos_system": "POS system",
+    "delivery_issue": "Delivery issue",
+    "other": "Other",
+}
 
 STATUS_VALUES: tuple[str, ...] = (
     "open",

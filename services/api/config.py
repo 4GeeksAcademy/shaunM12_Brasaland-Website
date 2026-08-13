@@ -140,6 +140,11 @@ TELEMETRY_SAMPLE_RATE = float(os.getenv("TELEMETRY_SAMPLE_RATE", "1.0"))
 TELEMETRY_PHASE_MODE = os.getenv("TELEMETRY_PHASE_MODE", "storage").strip().lower()
 # Stub/ingestion endpoint path used by frontend telemetry service.
 TELEMETRY_ENDPOINT = os.getenv("TELEMETRY_ENDPOINT", "/telemetry/events")
+# When true, GET /telemetry/report/website requires a valid backoffice JWT (P30-4).
+TELEMETRY_WEBSITE_REPORT_REQUIRE_AUTH = (
+    os.getenv("TELEMETRY_WEBSITE_REPORT_REQUIRE_AUTH", "false").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
 
 # --- Qdrant / RAG (Milestone 7 / context-21) ---------------------------------
 QDRANT_URL = (
@@ -149,6 +154,14 @@ QDRANT_URL = (
 QDRANT_COLLECTION = (
     os.getenv("QDRANT_COLLECTION", "brasaland_knowledge").strip()
     or "brasaland_knowledge"
+)
+QDRANT_COLLECTION_STAFF = (
+    os.getenv("QDRANT_COLLECTION_STAFF", QDRANT_COLLECTION).strip()
+    or QDRANT_COLLECTION
+)
+QDRANT_COLLECTION_CUSTOMER = (
+    os.getenv("QDRANT_COLLECTION_CUSTOMER", "brasaland_knowledge_customer").strip()
+    or "brasaland_knowledge_customer"
 )
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 RAG_MIN_SCORE = float(os.getenv("RAG_MIN_SCORE", "0.30"))
@@ -161,3 +174,16 @@ EMBEDDING_MODEL_ID = os.getenv("EMBEDDING_MODEL_ID", "").strip() or None
 GENERATION_BASE_URL = os.getenv("GENERATION_BASE_URL", "").strip() or None
 GENERATION_API_KEY = os.getenv("GENERATION_API_KEY", "").strip() or None
 GENERATION_MODEL_ID = os.getenv("GENERATION_MODEL_ID", "").strip() or None
+
+# --- Customer website chatbot (context-29 P29-7) -----------------------------
+CUSTOMER_CHAT_RATE_LIMIT_IP_PER_MIN = int(
+    os.getenv("CUSTOMER_CHAT_RATE_LIMIT_IP_PER_MIN", "20")
+)
+CUSTOMER_CHAT_RATE_LIMIT_SESSION_PER_MIN = int(
+    os.getenv("CUSTOMER_CHAT_RATE_LIMIT_SESSION_PER_MIN", "40")
+)
+
+# --- Brasa Points registration (context-31 P31-1) ------------------------------
+REGISTRATIONS_RATE_LIMIT_IP_PER_MIN = int(
+    os.getenv("REGISTRATIONS_RATE_LIMIT_IP_PER_MIN", "10")
+)

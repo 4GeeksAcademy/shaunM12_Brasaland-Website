@@ -4,6 +4,7 @@ import {
   getRegistrations,
   summarizeNumbers,
 } from "../app/registration-analytics/registration-core";
+import type { BrasaPointsRegistration } from "../../../src/types/models";
 
 const ALL_COUNTRIES_FILTER = "All" as const;
 
@@ -27,6 +28,7 @@ export interface RegistrationDashboard {
   registrationsByCity: ChartDatum[];
   registrationsByDiscoveryChannel: ChartDatum[];
   dietaryPreferenceSelections: ChartDatum[];
+  favoriteLocationSelections: ChartDatum[];
   cityRegistrationSummary: ChartDatum[];
 }
 
@@ -40,6 +42,22 @@ function toChartData<T extends string>(
     .map(([label, value]) => ({ label, value }));
 }
 
+function countFavoriteLocations(registrations: BrasaPointsRegistration[]): ChartDatum[] {
+  const counts = new Map<string, number>();
+
+  for (const registration of registrations) {
+    const label = registration.favoriteBrasalandLocation?.trim();
+    if (!label) {
+      continue;
+    }
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([label, value]) => ({ label, value }));
+}
+
 function normalizeCountryFilter(value?: string): CountryFilter {
   if (value === "Colombia" || value === "United States") {
     return value;
@@ -48,14 +66,22 @@ function normalizeCountryFilter(value?: string): CountryFilter {
   return ALL_COUNTRIES_FILTER;
 }
 
+function startOfUtcDay(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+function todayUtc(): Date {
+  return startOfUtcDay(new Date());
+}
+
 function normalizeReferenceDate(value?: string): Date {
   if (!value) {
-    return new Date("2026-04-23T00:00:00.000Z");
+    return todayUtc();
   }
 
   const parsed = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime())) {
-    return new Date("2026-04-23T00:00:00.000Z");
+    return todayUtc();
   }
 
   return parsed;
@@ -84,7 +110,9 @@ export async function buildRegistrationDashboard(options?: {
 
   const registrationReport = buildRegistrationReport(registrations, referenceDate);
 
-  const cityCounts = Object.values(registrationReport.registrationsByCity);
+  const cityCounts = Object.values(registrationReport.registrationsByCity).filter(
+    (count) => count > 0,
+  );
   const citySummary = summarizeNumbers(cityCounts);
 
   return {
@@ -107,11 +135,12 @@ export async function buildRegistrationDashboard(options?: {
     registrationsByCity: toChartData(registrationReport.registrationsByCity),
     registrationsByDiscoveryChannel: toChartData(registrationReport.registrationsByDiscoveryChannel),
     dietaryPreferenceSelections: toChartData(registrationReport.dietaryPreferenceSelections),
+    favoriteLocationSelections: countFavoriteLocations(registrations),
     cityRegistrationSummary: [
-      { label: "City registrations total", value: citySummary.total },
-      { label: "City registrations average", value: citySummary.average },
-      { label: "City registrations min", value: citySummary.minimum },
-      { label: "City registrations max", value: citySummary.maximum },
+      { label: "Cities with signups", value: cityCounts.length },
+      { label: "Average signups per city", value: citySummary.average },
+      { label: "Quietest city", value: citySummary.minimum },
+      { label: "Busiest city", value: citySummary.maximum },
     ],
   };
 }

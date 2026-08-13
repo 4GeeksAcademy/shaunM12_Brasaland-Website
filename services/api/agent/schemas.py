@@ -23,6 +23,7 @@ class GuardrailSummaryResponse(BaseModel):
     """In-process guardrail counters since API start (context-25 P25-L22b)."""
 
     since: str
+    surface: str = "support"
     blocks: int
     redirects: int
     validation_failures: int

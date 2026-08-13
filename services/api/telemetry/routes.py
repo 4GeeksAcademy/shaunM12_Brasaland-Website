@@ -15,8 +15,11 @@ from sqlalchemy import insert
 from sqlmodel import Session
 
 import config
+from auth.dependencies import require_website_report_user
 from database import get_db
+from users.models import UserResponse
 from .analysis import auth_failure_rate_per_day
+from .analysis import build_website_public_report
 from .analysis import daily_consumption_by_product_and_location
 from .analysis import stock_out_frequency
 from .analysis import waste_loss_ratio
@@ -27,6 +30,7 @@ from .models import TelemetryEvent as TelemetryEventRow, ensure_telemetry_schema
 logger = logging.getLogger("brasaland.telemetry.stub")
 _REPORT_CACHE_TTL_SECONDS = 60
 _REPORT_CACHE: dict[tuple[str, str], tuple[float, dict[str, Any]]] = {}
+_WEBSITE_REPORT_CACHE: dict[tuple[str, str], tuple[float, dict[str, Any]]] = {}
 
 
 class TelemetryEvent(BaseModel):
@@ -244,5 +248,48 @@ def get_telemetry_report(
 
     report = _build_report(start=period_start, end=period_end, session=session)
     _REPORT_CACHE[cache_key] = (now_monotonic, report)
+    return report
+
+
+def _build_website_report(
+    *,
+    start: datetime,
+    end: datetime,
+    session: Session | None,
+) -> dict[str, Any]:
+    return {
+        "period": {
+            "from": start.date().isoformat(),
+            "to": end.date().isoformat(),
+        },
+        "metrics": build_website_public_report(
+            start,
+            end,
+            session=session,
+        ),
+    }
+
+
+@router.get("/report/website")
+def get_website_telemetry_report(
+    start_date: str | None = Query(default=None),
+    end_date: str | None = Query(default=None),
+    session: Session | None = Depends(_get_optional_db),
+    _: UserResponse | None = Depends(require_website_report_user),
+) -> dict[str, Any]:
+    """Website telemetry aggregates for backoffice dashboard (context-30 P30-3/P30-4)."""
+    period_start, period_end = _resolve_report_period(start_date, end_date)
+    cache_key = (period_start.isoformat(), period_end.isoformat())
+    cached = _WEBSITE_REPORT_CACHE.get(cache_key)
+    now_monotonic = time.monotonic()
+    if cached and now_monotonic - cached[0] < _REPORT_CACHE_TTL_SECONDS:
+        return cached[1]
+
+    report = _build_website_report(
+        start=period_start,
+        end=period_end,
+        session=session,
+    )
+    _WEBSITE_REPORT_CACHE[cache_key] = (now_monotonic, report)
     return report
 

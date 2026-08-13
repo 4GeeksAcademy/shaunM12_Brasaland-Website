@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next dev'",
+    "dev": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next dev --webpack -p 3000'",
     "build": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next build'",
     "start": "sh -c 'set -a; [ -f ../../.env ] && . ../../.env; set +a; next start'",
     "lint": "eslint",
@@ -14,7 +14,8 @@
   "dependencies": {
     "next": "16.2.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "recharts": "^2.15.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -26,9 +27,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "jsdom": "^25.0.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^2.1.8",
-    "jsdom": "^25.0.1"
+    "vitest": "^2.1.8"
   }
 }
