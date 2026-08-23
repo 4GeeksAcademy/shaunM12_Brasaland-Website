@@ -47,7 +47,17 @@ def knowledge_query(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
-    except Exception:
+    except Exception as exc:
+        status_code = getattr(exc, "status_code", None)
+        if status_code == 429 or type(exc).__name__ == "RateLimitError":
+            logger.warning("knowledge query rate-limited: %s", exc)
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=(
+                    "The generation model hit its free-tier quota. "
+                    "Wait a minute and try again, or switch GENERATION_MODEL_ID."
+                ),
+            ) from None
         logger.exception("knowledge query failed")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,

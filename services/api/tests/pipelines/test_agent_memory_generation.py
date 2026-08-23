@@ -119,13 +119,13 @@ def test_generate_structured_support_response_mock_llm(monkeypatch: pytest.Monke
     mock_client = MagicMock()
     mock_completion = MagicMock()
     mock_completion.choices = [MagicMock(message=MagicMock(content=payload))]
-    mock_client.chat.completions.create.return_value = mock_completion
 
-    monkeypatch.setattr("agent.generation.generation_client", lambda: mock_client)
-    monkeypatch.setattr(
-        "agent.generation._generation_settings",
-        lambda: ("http://test", "key", "test-model"),
-    )
+    def _create(**kwargs):
+        extra = kwargs.get("extra") or {}
+        mock_client.chat.completions.create(**{**kwargs, **extra})
+        return mock_completion
+
+    monkeypatch.setattr("agent.generation.create_chat_completion", _create)
     monkeypatch.setattr("agent.generation._load_env", lambda: None)
 
     tool_results = [
@@ -166,13 +166,13 @@ def test_generate_structured_rag_response_mock_llm(monkeypatch: pytest.MonkeyPat
     mock_client = MagicMock()
     mock_completion = MagicMock()
     mock_completion.choices = [MagicMock(message=MagicMock(content=payload))]
-    mock_client.chat.completions.create.return_value = mock_completion
 
-    monkeypatch.setattr("agent.generation.generation_client", lambda: mock_client)
-    monkeypatch.setattr(
-        "agent.generation._generation_settings",
-        lambda: ("http://test", "key", "test-model"),
-    )
+    def _create(**kwargs):
+        extra = kwargs.get("extra") or {}
+        mock_client.chat.completions.create(**{**kwargs, **extra})
+        return mock_completion
+
+    monkeypatch.setattr("agent.generation.create_chat_completion", _create)
     monkeypatch.setattr("agent.generation._load_env", lambda: None)
 
     result = generate_structured_rag_response(

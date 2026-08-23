@@ -36,7 +36,7 @@ const OPS_HINT_PATTERNS: RegExp[] = [
   /\b(incident|ticket|outage)\b/i,
   /\b(how much|how many)\b.+\b(beef|chicken|pork|shrimp|beer)\b/i,
   /\b(open|list|show)\b.+\b(incident|ticket)s?\b/i,
-  /\bat\s+(chapinero|miami|doral|medell[ií]n|bogot[aá])\b/i,
+  /\bat\s+(chapinero|miami|brickell|medell[ií]n|bogot[aá])\b/i,
 ];
 
 export function looksLikeLiveOpsQuestion(question: string): boolean {

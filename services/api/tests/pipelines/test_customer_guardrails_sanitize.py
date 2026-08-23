@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
-
 import pytest
 
 from agent.guardrails.sanitize import UNTRUSTED_DOCUMENT_HEADER, sanitize_rag_context
@@ -40,14 +38,10 @@ def test_c7_customer_generation_prompt_excludes_injection(monkeypatch: pytest.Mo
             captured.update(kwargs)
             return _FakeResponse()
 
-    class _FakeClient:
-        chat = MagicMock(completions=_FakeCompletions())
-
     monkeypatch.setattr(
-        "customer_chat.generation._generation_settings",
-        lambda: ("http://gen.test", "key", "test-model"),
+        "customer_chat.generation.create_chat_completion",
+        lambda **kwargs: _FakeCompletions().create(**kwargs),
     )
-    monkeypatch.setattr("customer_chat.generation.generation_client", lambda: _FakeClient())
 
     injected_context = sanitize_rag_context(
         "[1] source=loyalty.md | section=Gold\n"

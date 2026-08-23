@@ -109,7 +109,12 @@ button {
 .site-shell {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow-x: clip;
+  padding-top: 5.5rem;
+}
+
+.register-page-shell {
+  padding-top: 7.25rem;
 }
 
 .site-shell::before {
@@ -289,9 +294,12 @@ button {
 }
 
 .site-header {
-  position: sticky;
+  position: fixed;
   z-index: 50;
   top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
   border-bottom: 1px solid var(--border);
   background: var(--header);
   backdrop-filter: blur(18px);

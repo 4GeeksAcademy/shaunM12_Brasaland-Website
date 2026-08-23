@@ -10,7 +10,7 @@ export function Footer({ content }: FooterProps): React.JSX.Element {
     <footer className="site-footer">
       <div className="site-container flex flex-col gap-8 py-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <a className="brand-display text-4xl tracking-wide text-white" href="#home">
+          <a className="brand-display text-4xl tracking-wide text-white" href="/">
             Brasaland
           </a>
           <p className="mt-2 max-w-xs text-sm leading-relaxed">

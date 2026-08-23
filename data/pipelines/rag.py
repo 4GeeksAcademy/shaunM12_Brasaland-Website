@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from typing import Any, Literal
 
 from openai import OpenAI
@@ -87,7 +88,53 @@ def _generation_settings() -> tuple[str, str, str]:
 def generation_client() -> OpenAI:
     """Dedicated chat/completion client wrapper (L8) — not for embeddings."""
     base_url, api_key, _ = _generation_settings()
-    return OpenAI(base_url=base_url, api_key=api_key)
+    return OpenAI(base_url=base_url, api_key=api_key, timeout=12.0)
+
+
+def _is_retryable_generation_error(exc: BaseException) -> bool:
+    """Retry brief outages only — not daily free-tier quota 429s."""
+    status = getattr(exc, "status_code", None)
+    if status == 503:
+        return True
+    return type(exc).__name__ in {"APITimeoutError", "APIConnectionError"}
+
+
+def create_chat_completion(
+    *,
+    messages: list[dict[str, str]],
+    temperature: float = 0.2,
+    stream: bool = False,
+    extra: dict[str, Any] | None = None,
+):
+    """Call the generation model; retry transient 429/503/timeouts."""
+    _, _, model_id = _generation_settings()
+    client = generation_client()
+    delays = (1.0,)
+    last_exc: BaseException | None = None
+    kwargs: dict[str, Any] = {
+        "model": model_id,
+        "messages": messages,
+        "temperature": temperature,
+        "stream": stream,
+    }
+    if extra:
+        kwargs.update(extra)
+    for attempt in range(len(delays) + 1):
+        try:
+            return client.chat.completions.create(**kwargs)
+        except Exception as exc:
+            last_exc = exc
+            if attempt >= len(delays) or not _is_retryable_generation_error(exc):
+                raise
+            logger.warning(
+                "generation LLM call failed (attempt %s/%s): %s",
+                attempt + 1,
+                len(delays) + 1,
+                exc,
+            )
+            time.sleep(delays[attempt])
+    assert last_exc is not None
+    raise last_exc
 
 
 def resolve_collection_name(
@@ -268,10 +315,7 @@ def generate_answer(question: str, context: str) -> str:
         context=context,
     )
 
-    _, _, model_id = _generation_settings()
-    client = generation_client()
-    response = client.chat.completions.create(
-        model=model_id,
+    response = create_chat_completion(
         messages=[
             {"role": "system", "content": knowledge_system_prompt()},
             {"role": "user", "content": user_prompt},

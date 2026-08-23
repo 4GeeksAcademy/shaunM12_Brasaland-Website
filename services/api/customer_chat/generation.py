@@ -8,7 +8,7 @@ from customer_chat.guardrails.prompts import (
     build_customer_user_prompt,
     customer_system_prompt,
 )
-from data.pipelines.rag import _generation_settings, generation_client
+from data.pipelines.rag import create_chat_completion
 
 SupportedLanguage = Literal["en", "es"]
 
@@ -32,10 +32,7 @@ def generate_customer_answer(
         language=lang,
     )
 
-    _, _, model_id = _generation_settings()
-    client = generation_client()
-    response = client.chat.completions.create(
-        model=model_id,
+    response = create_chat_completion(
         messages=[
             {"role": "system", "content": customer_system_prompt(lang)},
             {"role": "user", "content": user_prompt},

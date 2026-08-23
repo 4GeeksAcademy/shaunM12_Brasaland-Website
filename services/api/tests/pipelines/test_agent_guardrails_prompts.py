@@ -73,10 +73,9 @@ def test_generate_support_answer_sends_hardened_prompts(monkeypatch: pytest.Monk
 
     monkeypatch.setattr("agent.generation._load_env", lambda: None)
     monkeypatch.setattr(
-        "agent.generation._generation_settings",
-        lambda: ("http://gen.test", "key", "test-model"),
+        "agent.generation.create_chat_completion",
+        lambda **kwargs: captured.update(kwargs) or _FakeResponse(),
     )
-    monkeypatch.setattr("agent.generation.generation_client", lambda: _FakeClient())
 
     generate_support_answer(
         "List open incidents",

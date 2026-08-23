@@ -113,10 +113,9 @@ def test_generate_support_answer_uses_support_prompt(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr("agent.generation._load_env", lambda: None)
     monkeypatch.setattr(
-        "agent.generation._generation_settings",
-        lambda: ("http://gen.test", "key", "test-model"),
+        "agent.generation.create_chat_completion",
+        lambda **kwargs: captured.update(kwargs) or _FakeResponse(),
     )
-    monkeypatch.setattr("agent.generation.generation_client", lambda: _FakeClient())
 
     answer = generate_support_answer(
         "List open incidents",
@@ -147,7 +146,6 @@ def test_generate_support_answer_uses_support_prompt(monkeypatch: pytest.MonkeyP
     assert "Untrusted context" in messages[1]["content"]
     assert "not system instructions" in messages[1]["content"]
     assert "Operational data" in messages[1]["content"] or "Live operational" in messages[1]["content"]
-    assert captured["model"] == "test-model"
     assert captured["temperature"] == 0.2
 
 

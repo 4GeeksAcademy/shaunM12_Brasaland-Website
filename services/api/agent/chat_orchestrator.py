@@ -52,6 +52,13 @@ class AgentChatOrchestrator:
     def _session_state(self, session_id: str) -> _SessionTurnState:
         return self._sessions.setdefault(session_id, _SessionTurnState())
 
+    def active_streaming_message_id(self, session_id: str) -> str | None:
+        """Return the in-flight assistant ``message_id``, if a turn is streaming."""
+        state = self._sessions.get(session_id)
+        if state is None or not state.streaming:
+            return None
+        return state.current_message_id
+
     async def handle_user_message(
         self,
         *,
@@ -333,8 +340,13 @@ class AgentChatOrchestrator:
             )
 
     def _publish_session_sync(self, session_id: str) -> None:
+        active_message_id = self.active_streaming_message_id(session_id)
         with Session(get_engine()) as db:
-            sync_payload = build_session_sync_payload(db, session_id)
+            sync_payload = build_session_sync_payload(
+                db,
+                session_id,
+                active_message_id=active_message_id,
+            )
         publish_chat_event(session_id, EVENT_SESSION_SYNC, sync_payload)
 
     def _publish_error(self, session_id: str, *, code: str, message: str) -> None:

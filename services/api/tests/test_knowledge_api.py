@@ -133,3 +133,32 @@ def test_knowledge_reindex_returns_status(knowledge_client, monkeypatch):
     body = response.json()
     assert body["status"] == "ok"
     assert body["chunks_indexed"] == 14
+
+
+def test_knowledge_query_maps_rate_limit_to_429(knowledge_client, monkeypatch):
+    class Busy(Exception):
+        status_code = 429
+
+    monkeypatch.setattr("knowledge.routes.ensure_repo_root_on_path", lambda: None)
+
+    import sys
+    import types
+
+    fake_pipelines = types.ModuleType("data.pipelines.rag")
+
+    def _busy(_question: str) -> str:
+        raise Busy("quota")
+
+    fake_pipelines.query = _busy
+    monkeypatch.setitem(sys.modules, "data.pipelines.rag", fake_pipelines)
+    if "data" not in sys.modules:
+        sys.modules["data"] = types.ModuleType("data")
+    if "data.pipelines" not in sys.modules:
+        sys.modules["data.pipelines"] = types.ModuleType("data.pipelines")
+
+    response = knowledge_client.post(
+        "/knowledge/query",
+        json={"question": "How many points for Gold?"},
+    )
+    assert response.status_code == 429
+    assert "quota" in response.json()["detail"].lower()
