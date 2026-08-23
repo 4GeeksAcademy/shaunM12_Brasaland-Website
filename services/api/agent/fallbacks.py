@@ -35,7 +35,7 @@ INVALID_STATUS_TRANSITION = (
 INCIDENT_PROCEDURE_HINT = (
     "To create an incident in Brasaland, use the Incidents manager in the backoffice, "
     "or ask the Support Agent with a direct command such as: "
-    "\"Create incident for broken POS at Miami Doral: terminal frozen during lunch rush\". "
+    "\"Create incident for broken POS at Miami Beach: terminal frozen during lunch rush\". "
     "Include the branch and a short description. "
     "Status updates follow: open → in_progress → resolved (or open → discarded)."
 )
@@ -97,7 +97,7 @@ STUB_NOT_IMPLEMENTED = (
 OPS_MISROUTE_HINT = (
     "That sounds like a live incidents or inventory question, not a knowledge-base policy. "
     "Try one of these examples:\n"
-    '• "List open incidents" or "Show me all incidents at Miami Doral"\n'
+    '• "List open incidents" or "Show me all incidents at Miami Beach"\n'
     '• "Stock for beef at Chapinero" or "How much beef do we have"'
 )
 

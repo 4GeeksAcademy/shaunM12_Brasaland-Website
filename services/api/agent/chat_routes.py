@@ -67,9 +67,15 @@ def _parse_uuid(value: str | None) -> str | None:
 
 
 async def _send_session_sync(websocket: WebSocket, session_id: str) -> None:
+    orchestrator = get_agent_chat_orchestrator()
+    active_message_id = orchestrator.active_streaming_message_id(session_id)
     with Session(get_engine()) as db:
         ensure_agent_chat_schema(db)
-        payload = build_session_sync_payload(db, session_id)
+        payload = build_session_sync_payload(
+            db,
+            session_id,
+            active_message_id=active_message_id,
+        )
     await _send_chat_frame(websocket, format_chat_frame(EVENT_SESSION_SYNC, payload))
 
 

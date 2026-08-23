@@ -43,7 +43,6 @@ export function SiteShell({
           content={content}
           language={language}
           onLanguageChange={setLanguage}
-          linkMode={variant === "home" ? "hash" : "absolute"}
         />
       )}
 

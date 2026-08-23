@@ -44,7 +44,7 @@ export function HeroSection({ content, language }: HeroSectionProps): React.JSX.
             {content.heroCta}
             <span aria-hidden="true">→</span>
           </a>
-          <a href="#locations" className="button-secondary">
+          <a href="/locations" className="button-secondary">
             {content.heroSecondaryCta}
           </a>
         </div>

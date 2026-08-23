@@ -57,7 +57,7 @@ function connectionStatusClass(state: AgentChatConnectionState, sessionReady: bo
 const DEMO_EXAMPLES: ReadonlyArray<{ capability: string; question: string }> = [
   {
     capability: "Live incidents",
-    question: "List open incidents at Miami Doral",
+    question: "List open incidents at Miami Beach",
   },
   {
     capability: "Inventory",
@@ -69,7 +69,7 @@ const DEMO_EXAMPLES: ReadonlyArray<{ capability: string; question: string }> = [
   },
   {
     capability: "Memory",
-    question: "Please remember that my default branch is Miami Doral",
+    question: "Please remember that my default branch is Miami Beach",
   },
 ];
 
@@ -462,7 +462,7 @@ export default function SupportPage(): React.JSX.Element {
                         ? "Type a redirect — this will interrupt the current answer"
                         : inConversation
                           ? `e.g. "${MEMORY_APPROVE_PHRASE}" or a follow-up question`
-                          : 'e.g. "List open incidents at Miami Doral"'
+                          : 'e.g. "List open incidents at Miami Beach"'
                   }
                   className="bo-textarea"
                   disabled={busy && !streaming}
@@ -490,7 +490,6 @@ export default function SupportPage(): React.JSX.Element {
                 </button>
                 <button
                   type="button"
-                  disabled={busy}
                   className="bo-btn-secondary"
                   onClick={handleNewConversation}
                 >

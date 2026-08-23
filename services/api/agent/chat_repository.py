@@ -108,7 +108,45 @@ def list_messages(session: Session, session_id: str) -> list[AgentChatMessage]:
     return list(session.exec(statement).all())
 
 
-def build_session_sync_payload(session: Session, session_id: str) -> dict[str, Any]:
+def heal_orphaned_streaming_messages(
+    session: Session,
+    session_id: str,
+    *,
+    active_message_id: str | None = None,
+) -> int:
+    """Mark abandoned ``streaming`` rows as ``interrupted``.
+
+    A crash or disconnect mid-turn can leave ``status='streaming'`` in Postgres.
+    Rehydrating that via ``session_sync`` makes the Support UI think a turn is
+    still in progress (Ask / New conversation stay disabled). Preserve
+    ``active_message_id`` when an orchestrator turn is genuinely streaming.
+    """
+    ensure_agent_chat_schema(session)
+    healed = 0
+    for row in list_messages(session, session_id):
+        if row.status != MESSAGE_STATUS_STREAMING:
+            continue
+        if active_message_id and row.message_id == active_message_id:
+            continue
+        row.status = MESSAGE_STATUS_INTERRUPTED
+        session.add(row)
+        healed += 1
+    if healed:
+        session.commit()
+    return healed
+
+
+def build_session_sync_payload(
+    session: Session,
+    session_id: str,
+    *,
+    active_message_id: str | None = None,
+) -> dict[str, Any]:
+    heal_orphaned_streaming_messages(
+        session,
+        session_id,
+        active_message_id=active_message_id,
+    )
     messages = list_messages(session, session_id)
     return {
         "session_id": session_id,
@@ -212,6 +250,7 @@ __all__ = [
     "get_message",
     "get_or_create_session",
     "get_session",
+    "heal_orphaned_streaming_messages",
     "list_messages",
     "message_to_sync_item",
     "new_message_id",

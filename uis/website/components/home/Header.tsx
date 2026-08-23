@@ -9,14 +9,10 @@ import { StaffLoginLink } from "@/components/site/StaffLoginLink";
 import type { SupportedLanguage, TranslationDictionary } from "@/lib/home-content";
 import { pickupContent } from "@/lib/pickup-content";
 
-export type HeaderLinkMode = "hash" | "absolute";
-
 interface HeaderProps {
   content: TranslationDictionary;
   language: SupportedLanguage;
   onLanguageChange: (language: SupportedLanguage) => void;
-  /** hash = in-page anchors on home; absolute = /#… and /menu off-home. */
-  linkMode?: HeaderLinkMode;
 }
 
 interface NavItem {
@@ -27,21 +23,14 @@ interface NavItem {
 function buildNavItems(
   content: TranslationDictionary,
   language: SupportedLanguage,
-  linkMode: HeaderLinkMode,
 ): NavItem[] {
-  const section = (id: string): string =>
-    linkMode === "hash" ? `#${id}` : `/#${id}`;
-
   return [
-    { href: section("home"), label: content.navHome },
-    { href: section("locations"), label: content.navLocations },
-    {
-      href: linkMode === "hash" ? "#menu" : "/menu",
-      label: content.navMenu,
-    },
+    { href: "/", label: content.navHome },
+    { href: "/locations", label: content.navLocations },
+    { href: "/menu", label: content.navMenu },
     { href: "/pickup", label: pickupContent[language].navPickup },
-    { href: section("brasa-points"), label: content.navBrasaPoints },
-    { href: section("contact"), label: content.navContact },
+    { href: "/register", label: content.navBrasaPoints },
+    { href: "/contact", label: content.navContact },
   ];
 }
 
@@ -49,12 +38,10 @@ export function Header({
   content,
   language,
   onLanguageChange,
-  linkMode = "hash",
 }: HeaderProps): React.JSX.Element {
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileNavId = useId();
-  const navItems = buildNavItems(content, language, linkMode);
-  const brandHref = linkMode === "hash" ? "#home" : "/";
+  const navItems = buildNavItems(content, language);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -97,7 +84,7 @@ export function Header({
   return (
     <header className="site-header" role="banner">
       <div className="site-container site-header-bar">
-        <BrandLogo tagline={content.brandTagline} href={brandHref} />
+        <BrandLogo tagline={content.brandTagline} href="/" />
 
         <nav className="site-nav-desktop" aria-label={content.navPrimary}>
           <ul className="site-nav-list">

@@ -1,6 +1,6 @@
 interface BrandLogoProps {
   tagline: string;
-  /** Home uses `#home`; other routes use `/`. */
+  /** Defaults to `/`. */
   href?: string;
 }
 

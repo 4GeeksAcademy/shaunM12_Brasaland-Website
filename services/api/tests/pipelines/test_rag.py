@@ -308,3 +308,29 @@ def test_generate_answer_calls_llm_without_retrieve(
     assert "How many points for Gold?" in messages[1]["content"]
     assert "Untrusted retrieved documents" in messages[1]["content"]
     assert "Instruction authority" in messages[0]["content"]
+
+
+def test_create_chat_completion_retries_503(monkeypatch: pytest.MonkeyPatch):
+    calls = {"n": 0}
+    completion = MagicMock()
+    completion.choices = [MagicMock(message=MagicMock(content="ok"))]
+
+    class Busy(Exception):
+        status_code = 503
+
+    def _create(**_kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise Busy("high demand")
+        return completion
+
+    mock_client = MagicMock()
+    mock_client.chat.completions.create.side_effect = _create
+    monkeypatch.setattr(rag_mod, "generation_client", lambda: mock_client)
+    monkeypatch.setattr(rag_mod.time, "sleep", lambda _seconds: None)
+
+    result = rag_mod.create_chat_completion(
+        messages=[{"role": "user", "content": "hi"}],
+    )
+    assert result is completion
+    assert calls["n"] == 2

@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from data.pipelines.rag import _generation_settings, _load_env, generation_client
+from data.pipelines.rag import _load_env, create_chat_completion
 from agent.guardrails.prompts import (
     SUPPORT_SYSTEM_PROMPT,
     build_support_user_prompt,
@@ -185,22 +185,18 @@ def build_combined_context(
 
 def _invoke_structured_completion(*, system_prompt: str, user_prompt: str) -> str:
     _load_env()
-    _, _, model_id = _generation_settings()
-    client = generation_client()
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
     try:
-        response = client.chat.completions.create(
-            model=model_id,
+        response = create_chat_completion(
             messages=messages,
             temperature=0.2,
-            response_format={"type": "json_object"},
+            extra={"response_format": {"type": "json_object"}},
         )
     except TypeError:
-        response = client.chat.completions.create(
-            model=model_id,
+        response = create_chat_completion(
             messages=messages,
             temperature=0.2,
         )
@@ -368,10 +364,7 @@ def generate_support_answer(
         context=context,
     )
 
-    _, _, model_id = _generation_settings()
-    client = generation_client()
-    response = client.chat.completions.create(
-        model=model_id,
+    response = create_chat_completion(
         messages=[
             {"role": "system", "content": support_system_prompt()},
             {"role": "user", "content": user_prompt},
@@ -405,10 +398,7 @@ def chunk_text_for_streaming(text: str) -> list[str]:
 def _stream_completion_tokens_sync(*, system_prompt: str, user_prompt: str):
     """Yield raw LLM deltas with ``stream=True`` (sync iterator for thread offload)."""
     _load_env()
-    _, _, model_id = _generation_settings()
-    client = generation_client()
-    response = client.chat.completions.create(
-        model=model_id,
+    response = create_chat_completion(
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},

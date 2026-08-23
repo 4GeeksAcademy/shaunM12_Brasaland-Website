@@ -12,7 +12,11 @@ import config
 import pytest
 from sqlmodel import Session
 
-from agent.chat_models import MESSAGE_STATUS_INTERRUPTED, ensure_agent_chat_schema
+from agent.chat_models import (
+    MESSAGE_STATUS_INTERRUPTED,
+    MESSAGE_STATUS_STREAMING,
+    ensure_agent_chat_schema,
+)
 from agent.chat_orchestrator import reset_agent_chat_orchestrator_for_tests
 from agent.chat_pubsub import (
     EVENT_GENERATION_COMPLETED,
@@ -581,3 +585,61 @@ def test_invalid_access_token_rejected(anon_client):
     with pytest.raises(Exception):
         with anon_client.websocket_connect(_ws_url(session_id, bad_token)):
             pass
+
+
+@pytestmark_db
+def test_heal_orphaned_streaming_messages_preserves_active(anon_client):
+    """Abandoned streaming rows lock the Support UI; heal them on session_sync."""
+    from agent.chat_repository import (
+        create_assistant_message_streaming,
+        heal_orphaned_streaming_messages,
+        list_messages,
+    )
+
+    _ensure_schema()
+    user_id, _token = _register_and_token(anon_client)
+    session_id = str(uuid4())
+    active_id = new_message_id()
+    orphan_id = new_message_id()
+
+    with Session(get_engine()) as db:
+        create_session_on_connect(db, session_id=session_id, user_id=user_id)
+        create_assistant_message_streaming(
+            db, session_id=session_id, message_id=orphan_id
+        )
+        create_assistant_message_streaming(
+            db, session_id=session_id, message_id=active_id
+        )
+        healed = heal_orphaned_streaming_messages(
+            db, session_id, active_message_id=active_id
+        )
+        assert healed == 1
+        by_id = {row.message_id: row.status for row in list_messages(db, session_id)}
+        assert by_id[orphan_id] == MESSAGE_STATUS_INTERRUPTED
+        assert by_id[active_id] == MESSAGE_STATUS_STREAMING
+
+
+@pytest.mark.anyio
+@pytestmark_db
+async def test_session_sync_heals_orphaned_streaming(anon_client):
+    """Reconnect session_sync must not rehydrate stuck streaming status."""
+    from agent.chat_repository import create_assistant_message_streaming
+
+    _ensure_schema()
+    user_id, token = _register_and_token(anon_client)
+    session_id = str(uuid4())
+    orphan_id = new_message_id()
+
+    with Session(get_engine()) as db:
+        create_session_on_connect(db, session_id=session_id, user_id=user_id)
+        create_assistant_message_streaming(
+            db, session_id=session_id, message_id=orphan_id
+        )
+
+    with anon_client.websocket_connect(_ws_url(session_id, token)) as ws:
+        frame = json.loads(ws.receive_text())
+        assert frame["event"] == EVENT_SESSION_SYNC
+        messages = frame["data"]["messages"]
+        assert len(messages) == 1
+        assert messages[0]["message_id"] == orphan_id
+        assert messages[0]["status"] == MESSAGE_STATUS_INTERRUPTED
